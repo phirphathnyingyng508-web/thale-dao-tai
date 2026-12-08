@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ทะเลดาวใต้</title>
+<meta name="claude:search" content="เว็บรวมเครื่องมือดาราศาสตร์สำหรับภาคใต้ของไทย ออกแบบเหมือนสมุดไทยพับโบราณ หน้าแรกแสดงดวงจันทร์ ดาวเคราะห์ และวันสำคัญทางท้องฟ้าของคืนนี้ แล้วมีปุ่มไปหน้าดูจันทร์เสี้ยว ทิศกิบลัตและแนววัด ท้องฟ้าคืนนี้ ดวงจันทร์กับน้ำทะเล และสมุดบันทึกการสังเกต">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.hero{padding-block:clamp(18px,3vw,34px) 8px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
+.hero h1{font-size:clamp(48px,8vw,80px);margin:0;line-height:1.2;letter-spacing:-.03em}
+.hero p{font-size:18px;margin:6px 0 0}
+.hero .pl{flex:0 1 300px}
+/* สมุดพับที่คลี่ออก */
+.book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-radius:6px;box-shadow:0 22px 44px -26px rgba(30,80,140,.45);
+  background:var(--paper);border:1px solid var(--line)}
+.fold{position:relative;padding:18px 18px 16px;min-height:330px;display:flex;flex-direction:column}
+.fold:nth-child(odd){background:linear-gradient(90deg,transparent 70%,rgba(42,111,178,.08))}
+.fold:nth-child(even){background:linear-gradient(90deg,rgba(42,111,178,.08),transparent 30%)}
+.fold+.fold{border-left:1px solid var(--line)}
+.fold h2{font-size:22px;font-weight:800;color:var(--head);margin:0 0 2px}
+.fold .sub{font-size:14.5px;color:var(--mute);margin:0 0 8px}
+.fold .pic{flex:1;position:relative;min-height:200px}
+.fold .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.fold .cap{font-size:15.5px;margin-top:8px}
+.fold .cap b{color:var(--gold);font-size:18px}
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ev li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:baseline}
+.ev .d{font:700 17px/1.45 var(--sys);color:var(--gold);white-space:nowrap}
+.ev .w{font-size:15.5px}
+.ev .w small{display:block;font-size:13.5px}
+.ev a{color:inherit;text-decoration:none}
+.ev a:hover{text-decoration:underline}
+.ev .w small{margin-top:2px;line-height:1.5}
+
+@media(max-width:820px){.book{grid-template-columns:1fr;overflow:visible}.fold{min-height:0}.fold+.fold{border-left:0;border-top:1px solid var(--line)}.fold:nth-child(n){background:none}.fold .pic{flex:none;height:220px;min-height:0}.hint{display:none}}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}
+/* ปุ่มไปแต่ละหน้า */
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.mods{grid-template-columns:1fr}}
+.mod{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:start;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;transition:transform .15s,border-color .2s}
+.mod:hover{border-color:var(--gold);transform:translateY(-2px)}
+.mod svg{grid-row:span 3;width:64px;height:64px}
+.mod b{font:800 20px/1.35 var(--sys);color:var(--head)}
+.mod span{font-size:15.5px}
+.mod .tag{justify-self:start;margin-top:4px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.why{grid-template-columns:1fr}}
+.why h3{color:var(--head)}
+/* คู่มือการใช้ */
+.gl{color:var(--mute);margin:0 0 14px;max-width:62em}.gl b{color:var(--ink)}
+.gtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.gtabs button{min-height:42px;font-size:15px;padding:6px 14px}
+.gtabs button[aria-selected=true]{--btnbg:#ffd36b;color:#1a1300}
+.gpanel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vw,24px);animation:gin .35s ease-out}
+@keyframes gin{from{opacity:0;transform:translateY(6px)}}
+.gpic svg text{stroke:none}.gpic{background:#070a18;border:1px solid var(--line);border-radius:14px;overflow:hidden}.gpic svg{display:block;width:100%;height:auto}
+.gpanel h3{margin:0 0 4px;font-size:22px;color:var(--gold)}
+.gpanel .gw{margin:0 0 12px;color:var(--mute)}
+.gsteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px;counter-reset:g}
+.gsteps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;line-height:1.55}
+.gsteps li::before{counter-increment:g;content:counter(g);width:28px;height:28px;border-radius:50%;background:#ffd36b;color:#1a1300;font:800 15px/28px var(--sys);text-align:center;box-shadow:0 0 10px rgba(255,211,107,.55)}
+.gwhy{display:grid;gap:10px;margin:0 0 14px}.gwhy>div{border-radius:12px;padding:10px 14px;background:rgba(143,202,255,.07);border:1px solid rgba(143,202,255,.25)}.gwhy>div+div{background:rgba(114,227,166,.06);border-color:rgba(114,227,166,.28)}.gwhy b{color:var(--sea)}.gwhy>div+div b{color:var(--ok)}.gwhy p{margin:2px 0 0;font-size:15.5px}.gwhy p b{color:var(--ink)!important}
+.gread{background:rgba(255,211,107,.07);border:1px dashed rgba(255,211,107,.35);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.gread b{color:var(--gold)}.gread ul{margin:4px 0 0;padding-left:1.2em}.gread li{margin:2px 0}
+.gstart{margin:0 0 12px;padding:8px 12px;border-radius:12px;background:rgba(255,211,107,.12);border:1px solid rgba(255,211,107,.45);font-size:16.5px;font-weight:600}.gstart span{display:inline-block;margin-right:8px;padding:0 9px;border-radius:99px;background:#ffd36b;color:#1a1300;font-size:13.5px;font-weight:800}
+.gtip{font-size:15px;color:var(--mute);margin:0 0 14px}
+@media(max-width:820px){.gpanel{grid-template-columns:minmax(0,1fr)}}
+.hero{position:relative}
+.hero>*:not(.nt){position:relative;z-index:1}
+.nt{position:absolute;z-index:0;right:3%;top:6px;width:230px;opacity:.55;pointer-events:none}
+.nt svg{width:100%;height:auto;display:block;overflow:visible}
+.nt .fig{transform-origin:112px 293px;animation:ntsway 9s ease-in-out infinite alternate}
+@keyframes ntsway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+.nt .body{fill:rgba(255,211,107,.07);stroke:rgba(255,211,107,.2);stroke-width:1}
+.nt .ln polyline{stroke:rgba(255,231,163,.55);stroke-width:1;stroke-linejoin:round;stroke-linecap:round}
+.nt .st circle{fill:#fff4d6;filter:drop-shadow(0 0 3px rgba(255,211,107,.9))}
+.nt .st .eye{fill:#ffd36b}.nt .perf circle{fill:rgba(255,231,163,.4)}
+.nt g.bgs circle{fill:#fff}.nt g.bgs{opacity:.7}
+.nt .t0{animation:ntw 3.1s ease-in-out infinite}.nt .t1{animation:ntw 4.3s ease-in-out -1.2s infinite}.nt .t2{animation:ntw 2.6s ease-in-out -.6s infinite}
+@keyframes ntw{50%{opacity:.25}}
+@media(max-width:900px){.nt{display:none}}
+@media(prefers-reduced-motion:reduce){.nt *{animation:none!important}}
+.sea{margin-top:34px;height:clamp(110px,14vw,170px);overflow:hidden;line-height:0;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%);mask-image:linear-gradient(to bottom,transparent,#000 30%)}
+.sea svg{width:100%;height:100%;display:block}
+.sea .wv path{vector-effect:non-scaling-stroke}
+.sea .w1{animation:swv 16s linear infinite}.sea .w2{animation:swv 11s linear infinite reverse}.sea .w3{animation:swv 8s linear infinite}
+@keyframes swv{to{transform:translateX(-1200px)}}
+.sea .drift{animation:sdrift 90s linear infinite -30s}@keyframes sdrift{from{transform:translateX(-90px)}to{transform:translateX(1290px)}}
+.sea .bob2{animation:sbob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(2px) rotate(1.5deg)}}
+.sea .sl{fill:#d9ffe8}.sea .sg{fill:#b8ffd8;opacity:.2}.sea .sl,.sea .sg{animation:sbl 2.4s ease-in-out infinite}.sea .s1{animation-delay:-.8s}.sea .s2{animation-delay:-1.6s}
+@keyframes sbl{50%{opacity:.25}}
+.sea .shm{fill:#fff4d6;animation:sshm 2s ease-in-out infinite}@keyframes sshm{0%,100%{opacity:.1}50%{opacity:.7}}
+.sea .bd{fill:none;stroke:#8f98c8;stroke-width:1.6;animation:sfl 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sfl{to{transform:scaleY(-.5)}}
+@media(prefers-reduced-motion:reduce){.sea *{animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="เมนูหลัก"><div class="wrap top"><a class="home" href="index.html"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.7A8 8 0 0 1 15 3z" fill="currentColor"/></svg>ทะเลดาวใต้</a><span class="crumb">/ ภาพรวม</span><a class="guide" href="index.html#guide"><span class="gi" aria-hidden="true">📖</span>วิธีใช้<span class="gs">ใช้ไม่เป็น? กดดู</span></a></div><div class="wrap tabs"><span class="hov" aria-hidden="true"></span><a href="index.html" aria-current="page">ภาพรวม</a><a href="hilal/index.html">ดูจันทร์เสี้ยว</a><a href="qibla/index.html">ทิศกิบลัตและแนววัด</a><a href="sky/index.html">ท้องฟ้าคืนนี้</a><a href="sea/index.html">จันทร์กับน้ำทะเล</a><a href="log/index.html">สมุดบันทึก</a><a href="folk/index.html">ดาวพื้นบ้าน</a></div></nav>
+
+<main class="wrap">
+  <div class="hero">
+    <div><h1>ทะเลดาวใต้</h1><p>ดูฟ้าอย่างคนปักษ์ใต้ ตั้งแต่ดูจันทร์เสี้ยว หาทิศกิบลัตด้วยเงาแดด ไปจนถึงจันทร์กับน้ำทะเล ทุกตัวเลขคำนวณจริงจากตำแหน่งที่คุณเลือก</p><p style="margin-top:12px"><a class="btn" href="#guide">📖 คู่มือการใช้ ทีละขั้นพร้อมภาพ</a></p></div>
+    <div class="nt" aria-hidden="true"><svg viewBox="0 0 220 300"><g class="bgs"><circle cx="30" cy="40" r="1"/><circle cx="40" cy="230" r="1.2"/><circle cx="190" cy="30" r="1.2"/><circle cx="205" cy="100" r="1"/><circle cx="180" cy="240" r="1.4"/><circle cx="16" cy="100" r="0.9"/><circle cx="170" cy="8" r="1"/><circle cx="210" cy="200" r="0.9"/></g><g class="fig"><polygon points="110,66 100,76 84,88 88,98 84,132 94,150 88,162 92,186 94,240 97,284 84,293 112,293 112,242 126,242 125,284 112,293 140,292 132,240 138,182 132,172 142,152 138,128 132,100 138,86 120,76 110,66" class="body"/><g class="ln"><polyline points="92,26 98,13 110,9 122,13 130,24 136,34 144,46 135,50 133,57 124,64 112,62 104,56 96,46 92,26" fill="none"/><polyline points="110,66 100,76 84,88 88,98 84,132 94,150 88,162 92,186 94,240 97,284 84,293 112,293 112,242 126,242 125,284 112,293 140,292 132,240 138,182 132,172 142,152 138,128 132,100 138,86 120,76 110,66" fill="none"/><polyline points="84,88 58,118 28,148 14,164" fill="none"/><polyline points="138,86 162,116 188,140 206,152" fill="none"/><polyline points="96,74 104,82 116,84 126,78" fill="none"/><polyline points="92,164 136,178" fill="none"/><polyline points="94,150 112,170 132,172" fill="none"/><polyline points="92,26 86,34 88,46 96,52" fill="none"/></g><g class="perf"><circle cx="98" cy="184" r="1"/><circle cx="106" cy="184" r="1"/><circle cx="114" cy="184" r="1"/><circle cx="122" cy="184" r="1"/><circle cx="130" cy="184" r="1"/><circle cx="101" cy="193" r="1"/><circle cx="109" cy="193" r="1"/><circle cx="117" cy="193" r="1"/><circle cx="125" cy="193" r="1"/><circle cx="133" cy="193" r="1"/><circle cx="98" cy="202" r="1"/><circle cx="106" cy="202" r="1"/><circle cx="114" cy="202" r="1"/><circle cx="122" cy="202" r="1"/><circle cx="130" cy="202" r="1"/><circle cx="101" cy="211" r="1"/><circle cx="109" cy="211" r="1"/><circle cx="117" cy="211" r="1"/><circle cx="125" cy="211" r="1"/><circle cx="133" cy="211" r="1"/><circle cx="98" cy="220" r="1"/><circle cx="106" cy="220" r="1"/><circle cx="114" cy="220" r="1"/><circle cx="122" cy="220" r="1"/><circle cx="130" cy="220" r="1"/><circle cx="101" cy="229" r="1"/><circle cx="109" cy="229" r="1"/><circle cx="117" cy="229" r="1"/><circle cx="125" cy="229" r="1"/><circle cx="133" cy="229" r="1"/><circle cx="98" cy="238" r="1"/><circle cx="106" cy="238" r="1"/><circle cx="114" cy="238" r="1"/><circle cx="122" cy="238" r="1"/><circle cx="130" cy="238" r="1"/></g><g class="st"><circle cx="14" cy="164" r="2.6" class="t0"/><circle cx="28" cy="148" r="1.7"/><circle cx="58" cy="118" r="1.7" class="t2"/><circle cx="84" cy="88" r="1.7"/><circle cx="84" cy="132" r="1.7" class="t1"/><circle cx="84" cy="293" r="2.6"/><circle cx="86" cy="34" r="1.7" class="t0"/><circle cx="88" cy="46" r="1.7"/><circle cx="88" cy="98" r="1.7" class="t2"/><circle cx="88" cy="162" r="1.7"/><circle cx="92" cy="26" r="1.7" class="t1"/><circle cx="92" cy="164" r="1.7"/><circle cx="92" cy="186" r="1.7" class="t0"/><circle cx="94" cy="150" r="1.7"/><circle cx="94" cy="240" r="1.7" class="t2"/><circle cx="96" cy="46" r="1.7"/><circle cx="96" cy="52" r="1.7" class="t1"/><circle cx="96" cy="74" r="1.7"/><circle cx="97" cy="284" r="1.7" class="t0"/><circle cx="98" cy="13" r="2.6"/><circle cx="100" cy="76" r="1.7" class="t2"/><circle cx="104" cy="56" r="1.7"/><circle cx="104" cy="82" r="1.7" class="t1"/><circle cx="110" cy="9" r="2.6"/><circle cx="110" cy="66" r="1.7" class="t0"/><circle cx="112" cy="62" r="1.7"/><circle cx="112" cy="170" r="1.7" class="t2"/><circle cx="112" cy="242" r="1.7"/><circle cx="112" cy="293" r="1.7" class="t1"/><circle cx="116" cy="84" r="1.7"/><circle cx="120" cy="76" r="1.7" class="t0"/><circle cx="122" cy="13" r="1.7"/><circle cx="124" cy="64" r="1.7" class="t2"/><circle cx="125" cy="284" r="1.7"/><circle cx="126" cy="78" r="1.7" class="t1"/><circle cx="126" cy="242" r="1.7"/><circle cx="130" cy="24" r="1.7" class="t0"/><circle cx="132" cy="100" r="1.7"/><circle cx="132" cy="172" r="1.7" class="t2"/><circle cx="132" cy="240" r="1.7"/><circle cx="133" cy="57" r="1.7" class="t1"/><circle cx="135" cy="50" r="1.7"/><circle cx="136" cy="34" r="1.7" class="t0"/><circle cx="136" cy="178" r="1.7"/><circle cx="138" cy="86" r="1.7" class="t2"/><circle cx="138" cy="128" r="1.7"/><circle cx="138" cy="182" r="1.7" class="t1"/><circle cx="140" cy="292" r="2.6"/><circle cx="142" cy="152" r="1.7" class="t0"/><circle cx="144" cy="46" r="2.6"/><circle cx="162" cy="116" r="1.7" class="t2"/><circle cx="188" cy="140" r="1.7"/><circle cx="206" cy="152" r="2.6" class="t1"/><circle cx="120" cy="28" r="2.2" class="eye"/></g></g></svg></div>
+    <div class="pl"><label for="place">ดูจากที่ไหน</label><select id="place"></select>
+      <form id="customBox" hidden><label for="cll">ละติจูด, ลองจิจูด (คัดลอกจาก Google Maps)</label><div class="row"><input id="cll" inputmode="decimal" placeholder="7.0086, 100.4747"><button class="go">ใช้</button></div><div class="err"></div></form></div>
+  </div>
+
+  <div class="book" id="book" aria-label="สมุดพับท้องฟ้าคืนนี้">
+    <section class="fold"><h2>ดวงจันทร์คืนนี้</h2><p class="sub" id="mSub">…</p>
+      <div class="pic"><svg id="moonPic" viewBox="0 0 200 200" role="img" aria-label="ภาพเฟสดวงจันทร์คืนนี้"></svg></div>
+      <div class="cap" id="mCap"></div></section>
+    <section class="fold"><h2>ฟ้าเหนือหัว 20:00 น.</h2><p class="sub">นอนหงาย หัวชี้ทิศเหนือ ขอบวงคือขอบฟ้า</p>
+      <div class="pic"><svg id="dome" role="img" aria-label="แผนที่ท้องฟ้าเวลา 20:00 น. แสดงดวงจันทร์และดาวเคราะห์"></svg></div>
+      <div class="cap" id="dCap"></div></section>
+    <section class="fold"><h2>วันสำคัญที่กำลังมา</h2><p class="sub">กดแต่ละบรรทัดเพื่อไปหน้าที่เกี่ยวข้อง</p>
+      <ul class="ev" id="events"><li>กำลังคำนวณ…</li></ul></section>
+  </div>
+</main>
+
+<section class="band"><div class="wrap">
+  <h2>เลือกเรื่องที่อยากดู</h2>
+  <div class="mods">
+    <a class="mod" href="hilal/index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--paper2)"/><path d="M40 14a19 19 0 1 0 12 32A16 16 0 0 1 40 14z" fill="var(--gold)"/><path d="M8 50h48" stroke="var(--sea)" stroke-width="3"/></svg><b>ดูจันทร์เสี้ยว</b><span>ค่ำไหนเห็นฮิลาล จุดไหนในภาคใต้ดูดี เทียบประกาศจุฬาราชมนตรี 7 เดือน</span><span class="tag ok">พร้อมใช้</span></a>
+    <a class="mod" href="qibla/index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--paper2)"/><circle cx="32" cy="32" r="20" fill="none" stroke="var(--gold)" stroke-width="2"/><path d="M32 32 L14 25" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/><path d="M32 32 L50 39" stroke="var(--mute)" stroke-width="2" stroke-dasharray="3 3"/><circle cx="32" cy="32" r="3" fill="var(--gold)"/></svg><b>ทิศกิบลัตและแนววัด</b><span>ทิศกิบลัต วันที่เงาแดดชี้กิบลัต และวันที่ตะวันขึ้นตรงแนวโบสถ์</span><span class="tag ok">พร้อมใช้</span></a>
+    <a class="mod" href="sky/index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--paper2)"/><circle cx="20" cy="24" r="4" fill="var(--gold)"/><circle cx="42" cy="18" r="2.5" fill="var(--red)"/><circle cx="46" cy="38" r="3" fill="var(--gold2)"/><path d="M6 46h52" stroke="var(--mute)" stroke-width="2"/></svg><b>ท้องฟ้าคืนนี้</b><span>ดาวเคราะห์ดวงไหนเห็นได้ ขึ้นกี่โมง อยู่ทิศไหน ฟ้ามืดสนิทเมื่อไร</span><span class="tag ok">พร้อมใช้</span></a>
+    <a class="mod" href="sea/index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--paper2)"/><circle cx="32" cy="20" r="8" fill="var(--gold)"/><path d="M6 40q6-6 13 0t13 0 13 0 13 0M6 50q6-6 13 0t13 0 13 0 13 0" fill="none" stroke="var(--sea)" stroke-width="3"/></svg><b>ดวงจันทร์กับน้ำทะเล</b><span>ปฏิทินน้ำเกิด น้ำตาย จันทร์ใกล้โลก สำหรับคนออกเรือฝั่งอันดามันและอ่าวไทย</span><span class="tag ok">พร้อมใช้</span></a>
+    <a class="mod" href="log/index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--paper2)"/><path d="M18 16h24l6 6v26H18z" fill="var(--paper)" stroke="var(--gold)" stroke-width="2"/><path d="M23 28h18M23 34h18M23 40h12" stroke="var(--mute)" stroke-width="2"/></svg><b>สมุดบันทึกการสังเกต</b><span>จดว่าเห็นอะไร ที่ไหน แล้วเทียบกับการคำนวณ รวมถึงบันทึกสัมภาษณ์ปราชญ์ชาวบ้าน</span><span class="tag ok">พร้อมใช้</span></a>
+    <a class="mod" href="folk/index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--paper2)"/><g fill="var(--gold)"><circle cx="22" cy="30" r="2.5"/><circle cx="32" cy="32" r="2.5"/><circle cx="42" cy="34" r="2.5"/><circle cx="24" cy="16" r="2"/><circle cx="40" cy="48" r="2"/></g><path d="M8 52q24-10 48 0" stroke="var(--sea)" stroke-width="2" fill="none"/></svg><b>ดาวพื้นบ้านใต้–มลายู</b><span>ยังไม่มีข้อมูลที่ตรวจแล้ว หน้านี้มีแบบสัมภาษณ์ให้ช่วยกันเก็บจากผู้รู้ในชุมชน</span><span class="tag wait">กำลังรวบรวมข้อมูล</span></a>
+  </div>
+</div></section>
+
+<section class="band" id="guide"><div class="wrap">
+  <h2>คู่มือการใช้</h2>
+  <p class="gl">เลือกหน้าที่อยากใช้ ดูภาพทางซ้าย แล้วทำตามเลข 1 2 3 4 ทางขวา · <b>เริ่มหน้าไหนก่อนก็ได้</b> ทุกหน้าจำสถานที่ที่คุณเลือกไว้ให้</p>
+  <div class="gtabs" role="tablist" id="gtabs"></div>
+  <div class="gpanel" id="gpanel" role="tabpanel"></div>
+</div></section>
+
+<section class="band" style="background:var(--paper);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>เว็บนี้ต่างจากแอปดูดาวทั่วไปตรงไหน</h2>
+  <div class="why">
+    <div><h3>คิดมาเพื่อภาคใต้</h3><p>จุดดูจันทร์ริมอันดามันกับฝั่งอ่าวไทย ทิศกิบลัตของมัสยิดในพื้นที่ น้ำขึ้นลงที่สองฝั่งไม่เหมือนกัน ทั้งหมดเป็นภาษาไทย</p></div>
+    <div><h3>เทียบกับของจริง</h3><p>ผลคำนวณจันทร์เสี้ยวเทียบกับประกาศสำนักจุฬาราชมนตรี และสมุดบันทึกให้คุณจดสิ่งที่เห็นจริงมาเทียบกับแบบจำลอง เหมาะทำโครงงาน</p></div>
+    <div><h3>บอกตรงๆ ว่าอะไรยังไม่รู้</h3><p>ความรู้พื้นบ้านที่ยังหาแหล่งอ้างอิงไม่ได้ เราไม่แต่งเติม แต่เปิดให้เก็บข้อมูลจากผู้รู้พร้อมชื่อแหล่งที่มา</p></div>
+  </div>
+  <p class="mute" style="font-size:15px">ส่วนที่แอปอื่นทำได้ดีกว่า: Stellarium หรือ SkySafari มีแผนที่ดาวละเอียดกว่ามาก ส่วนตารางน้ำจริงควรดูจากกรมอุทกศาสตร์ กองทัพเรือ</p>
+</div></section>
+
+<div class="sea" aria-hidden="true"><svg viewBox="0 0 1200 140" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="seaw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a40"/><stop offset="1" stop-color="#05070f"/></linearGradient></defs>
+<g class="bgl"><circle cx="708" cy="34" r="12" fill="#1a2046"/><path d="M708,22 A12,12 0 0 1 708,46 A8,12 0 0 0 708,22Z" fill="#fff4d6" style="filter:drop-shadow(0 0 6px rgba(255,240,200,.8))"/></g>
+<path class="bd" d="M240,26 q4,-5 8,0 q4,-5 8,0" style="animation-delay:0.0s"/><path class="bd" d="M262,34 q4,-5 8,0 q4,-5 8,0" style="animation-delay:0.5s"/><path class="bd" d="M284,22 q4,-5 8,0 q4,-5 8,0" style="animation-delay:1.0s"/>
+<g fill="#04060e" stroke="rgba(255,211,107,.18)" stroke-width=".8"><path d="M60,84 C80,78 92,52 118,40 C132,34 138,50 150,46 C166,40 172,62 196,72 C220,78 250,80 290,84Z"/>
+<path d="M410,84 C424,70 430,56 446,50 C458,44 462,62 478,64 C494,66 506,76 520,84Z"/>
+<path d="M830,84 C850,74 860,58 880,48 C890,42 900,50 906,40 C914,30 926,48 936,58 C950,70 982,76 1030,84Z"/>
+<path d="M1100,84 C1112,76 1124,66 1140,62 C1156,58 1170,72 1200,84Z"/>
+<path d="M300,84 C306,80 312,76 318,80 C324,82 330,82 338,84Z"/></g>
+<rect y="84" width="1200" height="56" fill="url(#seaw)"/><circle class="sl s0" cx="330" cy="84" r="1.6"/><circle class="sg s0" cx="330" cy="84" r="5"/><circle class="sl s1" cx="360" cy="85" r="1.6"/><circle class="sg s1" cx="360" cy="85" r="5"/><circle class="sl s2" cx="560" cy="84" r="1.6"/><circle class="sg s2" cx="560" cy="84" r="5"/><circle class="sl s0" cx="600" cy="85" r="1.6"/><circle class="sg s0" cx="600" cy="85" r="5"/><circle class="sl s1" cx="650" cy="84" r="1.6"/><circle class="sg s1" cx="650" cy="84" r="5"/><circle class="sl s2" cx="770" cy="85" r="1.6"/><circle class="sg s2" cx="770" cy="85" r="5"/><circle class="sl s0" cx="1040" cy="84" r="1.6"/><circle class="sg s0" cx="1040" cy="84" r="5"/><circle class="sl s1" cx="1075" cy="85" r="1.6"/><circle class="sg s1" cx="1075" cy="85" r="5"/><rect class="shm" x="695.5" y="88" width="22" height="1.8" rx=".9" style="animation-delay:0.0s"/><rect class="shm" x="699.5" y="93" width="20" height="1.8" rx=".9" style="animation-delay:0.2s"/><rect class="shm" x="698.0" y="98" width="17" height="1.8" rx=".9" style="animation-delay:0.4s"/><rect class="shm" x="702.0" y="103" width="15" height="1.8" rx=".9" style="animation-delay:0.6s"/><rect class="shm" x="700.5" y="108" width="12" height="1.8" rx=".9" style="animation-delay:0.8s"/><rect class="shm" x="704.5" y="113" width="10" height="1.8" rx=".9" style="animation-delay:1.0s"/>
+<g class="wv w1"><path d="M0,88 q25.0,-4 50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0" fill="none" stroke="rgba(160,190,255,.18)"/></g><g class="wv w2"><path d="M0,104 q30.0,-5 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0" fill="none" stroke="rgba(160,190,255,.15)"/></g><g class="wv w3"><path d="M0,120 q35.0,-6 70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0" fill="none" stroke="rgba(160,190,255,.12)"/></g>
+<g transform="translate(0,112)"><g class="drift"><g transform="scale(1.6)"><g class="bob2"><path d="M-28,-3 L16,-3 Q27,-5 33,-17 Q32,-4 25,4 L-22,4 Q-28,2 -28,-3Z" fill="#04060e" stroke="#ffcf8a" stroke-opacity=".3" stroke-width=".8"/>
+<path d="M33,-17 l4,-1 l-2,4z" fill="#e2574c"/><path d="M-15,-3 V-11 H7 V-3" fill="none" stroke="#04060e" stroke-width="2"/><path d="M-17,-11 H9" stroke="#04060e" stroke-width="2.4"/>
+<circle cx="-22" cy="-11" r="2.2" fill="#04060e"/><path d="M-22,-9 V-3" stroke="#04060e" stroke-width="2.6"/><path d="M-27,-5 L-44,7" stroke="#04060e" stroke-width="1.6"/>
+<circle class="sl s1" cx="-4" cy="-8" r="1.5" fill="#ffe7a3"/><circle class="sg s1" cx="-4" cy="-8" r="5" fill="#ffd27a"/></g></g></g></g>
+</svg></div>
+<footer class="wrap"><p>คำนวณด้วย <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> 2.1.19 (MIT) ทำงานในเครื่องของคุณทั้งหมด เวลาทุกจุดเป็นเวลาประเทศไทย (UTC+7) · พิกัดสถานที่ในรายการเป็นค่าโดยประมาณ · เป็นสื่อการเรียนรู้ การกำหนดวันทางศาสนาเป็นอำนาจของผู้นำศาสนา</p></footer>
+
+<script src="js/vendor/astronomy.browser.min.js"></script>
+<script src="js/southsky.js"></script>
+<script src="hilal/js/hilal.js"></script>
+<script src="js/ui.js"></script>
+<script>
+{
+const A = window.Astronomy, S = window.SouthSky, H = window.Hilal, U = window.UI;
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+let place = U.placeSelect($('place'), p => { place = p; render(); });
+
+function phaseName(ph) {
+  if (ph < 10 || ph > 350) return 'ใกล้จันทร์ดับ';
+  if (ph < 80) return 'ข้างขึ้น เสี้ยว';
+  if (ph < 100) return 'ข้างขึ้น ครึ่งดวง';
+  if (ph < 170) return 'ข้างขึ้น ค่อนดวง';
+  if (ph < 190) return 'ใกล้จันทร์เพ็ญ';
+  if (ph < 260) return 'ข้างแรม ค่อนดวง';
+  if (ph < 280) return 'ข้างแรม ครึ่งดวง';
+  return 'ข้างแรม เสี้ยว';
+}
+
+function drawDome(pts) {
+  const s = $('dome'), W = s.clientWidth, Hh = s.clientHeight;
+  if (!W || !Hh) return;
+  const R = Math.max(40, Math.min(Hh / 2 - 22, W / 2 - 34)), cx = W / 2, cy = Hh / 2;
+  // ภาพฉายแบบมุมเงยเป็นเส้นตรง: จุดยอดฟ้าอยู่กลาง, ทิศตะวันออกอยู่ซ้ายเมื่อนอนหงายหัวชี้เหนือ
+  const P = (alt, az) => { const r = R * (90 - alt) / 90, a = az * Math.PI / 180; return [cx - r * Math.sin(a), cy - r * Math.cos(a)]; };
+  let g = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+    <circle cx="${cx}" cy="${cy}" r="${R * 2 / 3}" fill="none" stroke="var(--line)"/><circle cx="${cx}" cy="${cy}" r="${R / 3}" fill="none" stroke="var(--line)"/>`;
+  // ชื่อทิศอยู่นอกวง ไม่ทับดาว; ถ้าข้างวงแคบใช้คำสั้น
+  const side = cx - R - 8, long = side >= 58;
+  g += `<text x="${cx}" y="${cy - R - 6}" text-anchor="middle" font-size="13" fill="var(--mute)">เหนือ</text>
+    <text x="${cx}" y="${cy + R + 16}" text-anchor="middle" font-size="13" fill="var(--mute)">ใต้</text>
+    <text x="${cx - R - 6}" y="${cy + 5}" text-anchor="end" font-size="13" fill="var(--mute)">${long ? 'ตะวันออก' : 'ออก'}</text>
+    <text x="${cx + R + 6}" y="${cy + 5}" text-anchor="start" font-size="13" fill="var(--mute)">${long ? 'ตะวันตก' : 'ตก'}</text>`;
+  for (const p of pts) {
+    if (p.alt < 0) continue;
+    const [x, y] = P(p.alt, p.az), right = x < cx + R * .45;
+    g += `<circle cx="${x}" cy="${y}" r="${p.r}" fill="${p.c}" stroke="var(--bg)" stroke-width="1.5"/>
+      <text x="${x + (right ? 1 : -1) * (p.r + 5)}" y="${y + 5}" text-anchor="${right ? 'start' : 'end'}" font-size="14" fill="var(--ink)">${U.esc(p.name)}</text>`;
+  }
+  s.innerHTML = g;
+}
+let domePts = [];
+const ro = new ResizeObserver(() => drawDome(domePts)); ro.observe($('dome'));
+
+function nextHilal(from) {
+  const nm = H.nextNewMoon(from), [y, m, d] = U.ymd(nm.date);
+  for (let k = 0; k < 3; k++) {
+    const t = new Date(Date.UTC(y, m - 1, d + k));
+    const e = H.evening(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), place.lat, place.lon, 0);
+    if (e && e.ageH > 0 && e.odeh && (e.odeh.zone === 'A' || e.odeh.zone === 'B' || k === 2)) return { e, t };
+  }
+  return null;
+}
+
+function render() {
+  const now = new Date(), [y, m, d] = U.today();
+  // พับที่ 1 ดวงจันทร์
+  const at20 = new Date(Date.UTC(y, m - 1, d, 20 - 7)), t20 = A.MakeTime(at20);
+  const ph = A.MoonPhase(t20), il = A.Illumination(A.Body.Moon, t20).phase_fraction;
+  const obs = new A.Observer(place.lat, place.lon, 0);
+  const rise = A.SearchRiseSet(A.Body.Moon, obs, +1, A.MakeTime(new Date(Date.UTC(y, m - 1, d) - 7 * 36e5)), 1);
+  const set = A.SearchRiseSet(A.Body.Moon, obs, -1, A.MakeTime(new Date(Date.UTC(y, m - 1, d) - 7 * 36e5)), 1);
+  $('mSub').textContent = U.date(now, true) + ' · ' + place.name;
+  $('moonPic').innerHTML = U.moonSVG(ph, 70, true);
+  $('mCap').innerHTML = `<b>${phaseName(ph)}</b> สว่าง ${Math.round(il * 100)}%<br>ขึ้น ${U.time(rise && rise.date)} น. · ตก ${U.time(set && set.date)} น.`;
+  // พับที่ 2 ท้องฟ้า 20:00
+  const bodies = [['Moon', 'ดวงจันทร์', 'var(--gold2)', 7], ['Venus', 'ศุกร์', 'var(--gold2)', 5], ['Jupiter', 'พฤหัสบดี', 'var(--gold2)', 4.5], ['Mars', 'อังคาร', 'var(--red)', 4], ['Saturn', 'เสาร์', 'var(--gold)', 4], ['Mercury', 'พุธ', 'var(--mute)', 3.5]];
+  domePts = bodies.map(([k, name, c, r]) => ({ name, c, r, ...S.altaz(A.Body[k], t20, obs, true) }));
+  drawDome(domePts);
+  const up = domePts.filter(p => p.alt > 5).map(p => p.name);
+  $('dCap').textContent = up.length ? 'เหนือขอบฟ้า: ' + up.join(' · ') : 'เวลานี้ไม่มีดวงจันทร์หรือดาวเคราะห์เหนือขอบฟ้า';
+  // พับที่ 3 วันสำคัญ
+  const ev = [];
+  const q = S.moonEvents(now, 40).filter(e => e.t > now);
+  const nm = q.find(e => e.type === 'q0'), fm = q.find(e => e.type === 'q2');
+  const hl = nextHilal(now);
+  if (hl) { const z = hl.e.odeh.zone; ev.push({ t: hl.t, w: 'ค่ำที่ควรออกดูจันทร์เสี้ยว', s: `เกณฑ์ Odeh โซน ${z}: ${{ A: 'ตาเปล่าน่าจะเห็น', B: 'อาจเห็นด้วยตาเปล่า', C: 'ต้องใช้กล้อง', D: 'ไม่น่าเห็น' }[z]}`, href: 'hilal/index.html#sim' }); }
+  if (fm) ev.push({ t: fm.t, w: 'จันทร์เพ็ญ ช่วงน้ำเกิด', s: 'ช่วงน้ำขึ้นลงมากกว่าปกติ ชัดที่สุดฝั่งอันดามัน', href: 'sea/index.html' });
+  if (nm) ev.push({ t: nm.t, w: 'จันทร์ดับ ช่วงน้ำเกิด', s: 'ฟ้ามืดที่สุด เหมาะดูดาว', href: 'sky/index.html' });
+  const peri = q.find(e => e.type === 'peri' && q.some(x => (x.type === 'q0' || x.type === 'q2') && Math.abs(x.t - e.t) < 2 * DAY));
+  if (peri) ev.push({ t: peri.t, w: 'จันทร์ใกล้โลกตรงกับช่วงน้ำเกิด', s: `ระยะ ${Math.round(peri.km).toLocaleString('th-TH')} กม. น้ำอาจขึ้นสูงกว่าปกติ`, href: 'sea/index.html' });
+  let rq = S.rasdQibla(y).flatMap(r => r.days).find(x => x.t.date > now);
+  if (!rq) rq = S.rasdQibla(y + 1)[0].days[0];
+  ev.push({ t: rq.t.date, w: 'ดวงอาทิตย์อยู่เหนือกะอ์บะฮ์', s: `เวลา ${U.time(rq.t.date)} น. เงาเสาตรงชี้ทิศตรงข้ามกิบลัต`, href: 'qibla/index.html#rasd' });
+  ev.sort((a, b) => a.t - b.t);
+  $('events').innerHTML = ev.slice(0, 5).map(e => `<li><span class="d">${U.date(e.t)}</span><a class="w" href="${e.href}">${U.esc(e.w)}<small class="mute">${U.esc(e.s)}</small></a></li>`).join('');
+}
+render();
+// ---------- คู่มือการใช้ ----------
+(function () {
+  const N = (x, y, n) => `<g><circle cx="${x}" cy="${y}" r="11" fill="#ffd36b" stroke="#1a1300" stroke-width="1.5"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#1a1300">${n}</text></g>`;
+  const T = (x, y, s, o = '') => `<text x="${x}" y="${y}" font-size="11" ${/fill=/.test(o) ? '' : 'fill="#c9d1f2"'} ${o}>${s}</text>`;
+  const box = (x, y, w, h, f = '#141c3c', st = 'rgba(160,175,240,.3)', r = 7) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${st}"/>`;
+  const btn = (x, y, w, s, go) => box(x, y, w, 20, go ? '#ffd36b' : '#141c3c', go ? '#ffe7a3' : '#c9932e', 6) + T(x + w / 2, y + 14, s, `text-anchor="middle" ${go ? 'fill="#1a1300" font-weight="700"' : ''}`);
+  const moon = (x, y, r, lit) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1a2040"/><path d="M${x},${y - r} A${r},${r} 0 0 1 ${x},${y + r} A${r * Math.abs(1 - 2 * lit)},${r} 0 0 ${lit > .5 ? 1 : 0} ${x},${y - r}Z" fill="#efe9d6"/>`;
+  const G = [
+    { id: 'hilal', href: 'hilal/index.html', name: 'ดูจันทร์เสี้ยว', what: 'บอกว่าคืนไหนมีโอกาสเห็นจันทร์เสี้ยว', start: 'กดปุ่มทองใหญ่ <b>"ไปค่ำที่ควรดูจันทร์ครั้งหน้า"</b> ได้เลย', steps: ['กดปุ่มทองนั้น เว็บจะพาไปคืนที่มีโอกาสเห็น', 'แตะ<b>การ์ดสถานที่</b>ที่จะไปยืนดู เช่น หาดปากเมง อ่าวนาง', 'ลาก<b>แถบเลื่อน</b> เพื่อดูท้องฟ้าทีละนาทีหลังตะวันตก', 'อ่าน<b>ป้ายคำตอบ</b>มุมบนซ้าย และกล่อง "วิธีหา" ว่าไปกี่โมง มองทางไหน'], read: ['<b style="color:#72e3a6">เขียว</b> = น่าจะเห็นด้วยตาเปล่า', '<b style="color:#ffcf5a">เหลือง</b> = เห็นยาก ใช้กล้องสองตาช่วย', '<b style="color:#ff9c5a">ส้ม</b> = ต้องใช้กล้อง · <b style="color:#ff7a7a">แดง</b> = มองไม่เห็น', 'กำปั้นเหยียดแขน สูงประมาณ 10 องศาจากขอบฟ้า'], why: 'จะได้ไม่ไปรอเก้อ รู้ก่อนว่าไปที่ไหน กี่โมง มองทางไหน', old: 'ยังต้องออกไปดูด้วยตาเหมือนเดิม และสำนักจุฬาราชมนตรีเป็นผู้ประกาศวัน เว็บนี้แค่ช่วยบอกล่วงหน้าว่าคืนไหนมีโอกาส', tip: 'อยากรู้ว่าเว็บคำนวณตรงกับประกาศจริงไหม ดูที่เมนู "เทียบประกาศ" ผลที่เห็นเป็นการคำนวณเพื่อการเรียนรู้ ไม่ใช่คำตัดสินทางศาสนา',
+      svg: () => `<defs><linearGradient id="gh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17204a"/><stop offset="1" stop-color="#d9775a"/></linearGradient></defs>
+        <rect x="16" y="12" width="288" height="130" rx="10" fill="url(#gh1)"/><rect x="16" y="112" width="288" height="30" fill="#0b1533"/><path d="M40,112 q20,-16 44,0z M230,112 q16,-10 34,0z" fill="#05070f"/>
+        ${moon(170, 78, 9, .08)}<text x="170" y="62" font-size="10" fill="#fff" text-anchor="middle">ดวงจันทร์</text>
+        ${box(26, 20, 120, 34, 'rgba(8,12,28,.85)', '#72e3a6')}<text x="34" y="34" font-size="9" fill="#aab3d8">หาดปากเมง · ค่ำ…</text><text x="34" y="48" font-size="12" font-weight="800" fill="#72e3a6">น่าจะเห็นด้วยตาเปล่า</text>
+        <rect x="26" y="152" width="268" height="4" rx="2" fill="#2a3566"/><rect x="26" y="152" width="120" height="4" rx="2" fill="#ffd36b"/><circle cx="146" cy="154" r="7" fill="#ffd36b"/>
+        ${btn(16, 168, 70, '◀ ก่อนหน้า')}${btn(92, 168, 60, 'ถัดไป ▶')}${btn(158, 168, 140, 'ไปค่ำที่ควรดูจันทร์ครั้งหน้า', 1)}
+        ${box(16, 196, 90, 44)}<rect x="16" y="196" width="90" height="22" rx="7" fill="#c46a4a"/>${T(22, 232, 'หาดปากเมง')}${box(112, 196, 90, 44)}<rect x="112" y="196" width="90" height="22" rx="7" fill="#9a5a52"/>${T(118, 232, 'อ่าวนาง')}${box(208, 196, 96, 44)}<rect x="208" y="196" width="96" height="22" rx="7" fill="#57486a"/>${T(214, 232, 'ปัตตานี')}
+        ${N(302, 168, 1)}${N(60, 208, 2)}${N(160, 140, 3)}${N(150, 22, 4)}` },
+    { id: 'qibla', href: 'qibla/index.html', name: 'ทิศกิบลัตและแนววัด', what: 'หาทิศกิบลัตจากที่ที่คุณอยู่ และเช็กว่าอาคารหันตรงไหม', start: 'เลือกที่ตั้งอาคาร แล้วใส่ทิศที่อาคารหันไป', steps: ['เลือก<b>ที่ตั้งอาคาร</b> หรือวางพิกัดจาก Google Maps แล้วกด "ใช้"', 'บอก<b>ทิศที่อาคารหันไป</b> รู้องศาอยู่แล้วกดช่องแรก ถ้าใช้เข็มทิศกดช่องที่สอง', 'ดู<b>วงเข็มทิศ</b> เส้นส้มคือทิศกิบลัต เส้นเหลืองคืออาคาร ยิ่งทับกันยิ่งตรง', 'ดู<b>ตัวเลขใหญ่</b> คือทิศกิบลัต แล้วเลื่อนลงดูวันที่เงาแดดชี้กิบลัต'], read: ['ตัวเลขใหญ่ = องศาทิศกิบลัต นับจากทิศเหนือตามเข็มนาฬิกา', 'วันเงาแดดชี้กิบลัต: ปักไม้ตั้งตรงตามเวลานั้น ทิศตรงข้ามเงาไม้คือกิบลัต', 'ถ้าใช้เข็มทิศ ต้องใส่ค่าเบี่ยงแม่เหล็กด้วย ไม่งั้นทิศคลาด'], why: 'ใช้ตอนสร้างหรือปรับทิศมัสยิด สุเหร่า ที่ละหมาด หรือเช็กอาคารเก่า', old: 'วิธีเดิมคือดูเงาแดดวันที่ดวงอาทิตย์อยู่เหนือมักกะฮ์ (ปีละ 2 ครั้ง) เว็บนี้ใช้วิธีเดิมต่อ แค่บอกวันและเวลาให้ถูกที่คุณอยู่', tip: 'กด "เก็บอาคารนี้ไว้ในรายการ" เพื่อเทียบหลายหลังได้',
+      svg: () => `${box(14, 14, 128, 228, '#0d1330')}${T(24, 34, '1. อาคารอยู่ที่ไหน', 'font-weight="700" fill="#fff"')}${box(24, 42, 108, 22, '#05070f')}${T(30, 57, 'สงขลา ▾')}
+        ${T(24, 86, '2. อาคารหันไปทางไหน', 'font-weight="700" fill="#fff"')}${btn(24, 94, 50, 'รู้องศา', 1)}${btn(78, 94, 54, 'เข็มทิศ')}${box(24, 122, 108, 22, '#05070f')}${T(30, 137, '290')}
+        ${btn(24, 210, 108, 'เก็บอาคารนี้ไว้', 1)}
+        <circle cx="230" cy="110" r="78" fill="#05070f" stroke="#ffd36b" stroke-width="1.5"/><circle cx="230" cy="110" r="60" fill="none" stroke="rgba(160,175,240,.2)"/>
+        <text x="230" y="46" font-size="12" fill="#aab3d8" text-anchor="middle">N</text><text x="166" y="114" font-size="12" fill="#aab3d8">W</text><text x="285" y="114" font-size="12" fill="#aab3d8">E</text>
+        <path d="M230,110 L166,86" stroke="#ff8a65" stroke-width="4" stroke-linecap="round"/><circle cx="166" cy="86" r="5" fill="#ff8a65"/><path d="M168,88 L292,132" stroke="#ffd36b" stroke-width="3"/><rect x="218" y="102" width="24" height="16" rx="2" fill="#1b2550" stroke="#ffd36b" transform="rotate(20 230 110)"/>
+        ${box(160, 206, 140, 36, '#0d1330')}<text x="168" y="229" font-size="15" font-weight="800" fill="#ffd36b">290.6°</text>${T(222, 228, 'ทิศกิบลัต')}
+        ${N(132, 40, 1)}${N(132, 106, 2)}${N(300, 46, 3)}${N(300, 208, 4)}` },
+    { id: 'sky', href: 'sky/index.html', name: 'ท้องฟ้าคืนนี้', what: 'ดูว่าคืนนี้ดาวดวงไหนเห็น ตอนกี่โมง ทางทิศไหน', start: 'เลือกสถานที่กับวันที่ด้านบน หรือกด "คืนนี้"', steps: ['ดู<b>แถบเวลา</b> แถวละหนึ่งดวง แถบเหลืองคือช่วงที่เห็นชัด', 'หา<b>เส้นแดง</b> คือเวลาตอนนี้ แถบที่เส้นแดงผ่านคือดวงที่เห็นอยู่', 'ดู<b>ช่องเวลา</b> ตะวันตก ฟ้ามืด ฟ้าสาง ตะวันขึ้น', 'อ่าน<b>การ์ดดาว</b> บอกกี่โมงเห็น สูงแค่ไหน อยู่ทิศไหน'], read: ['ป้ายเขียว "ดูได้" = เห็นคืนนี้ · ป้ายเทา "ดูไม่ได้" = ไม่เห็น', 'แถบเหลืองเข้ม = อยู่สูงและฟ้ามืด มองง่าย · แถบจาง = ยังต่ำหรือฟ้ายังสว่าง', 'เลขความสว่าง ยิ่งน้อยหรือติดลบ ยิ่งสว่าง'], why: 'รู้ว่าคืนนี้ควรออกไปดูอะไร ตอนไหน เหมาะพาเด็กดูดาว', old: 'แต่ก่อนจำจากประสบการณ์ เว็บนี้ช่วยบอกเวลาและทิศแน่นอนของแต่ละคืน แต่การออกไปดูและฟังผู้รู้ยังสำคัญเหมือนเดิม', tip: 'กำปั้นเหยียดสุดแขน กว้างประมาณ 10 องศา ใช้วัดความสูงได้',
+      svg: () => `${box(14, 14, 292, 96, '#0d1330')}${T(24, 34, 'พฤหัสบดี')}${T(24, 62, 'เสาร์')}${T(24, 90, 'ศุกร์')}
+        <rect x="84" y="24" width="210" height="14" rx="7" fill="#05070f"/><rect x="170" y="26" width="120" height="10" rx="5" fill="#ffd36b"/><rect x="150" y="26" width="18" height="10" rx="5" fill="#6b5a2a"/>
+        <rect x="84" y="52" width="210" height="14" rx="7" fill="#05070f"/><rect x="88" y="54" width="90" height="10" rx="5" fill="#ffd36b"/>
+        <rect x="84" y="80" width="210" height="14" rx="7" fill="#05070f"/><rect x="250" y="82" width="40" height="10" rx="5" fill="#ffd36b"/><path d="M160,20 V100" stroke="#ff6a5a" stroke-width="2"/>
+        ${[['18:00', 'ตะวันตก'], ['19:15', 'มืดสนิท'], ['05:03', 'ฟ้าสาง'], ['06:17', 'ตะวันขึ้น']].map(([t, s], i) => box(14 + i * 74, 120, 68, 40, '#0d1330') + `<text x="${22 + i * 74}" y="139" font-size="13" font-weight="800" fill="#ffe08a">${t}</text>` + T(22 + i * 74, 153, s)).join('')}
+        ${box(14, 170, 144, 72, '#0d1330')}<text x="24" y="190" font-size="12" font-weight="800" fill="#fff">ดาวพฤหัสบดี</text><rect x="114" y="179" width="36" height="16" rx="8" fill="none" stroke="#72e3a6"/><text x="132" y="191" font-size="9.5" fill="#72e3a6" text-anchor="middle">ดูได้</text>${T(24, 210, 'เห็นได้ 23:50–05:50')}${T(24, 226, 'สูงสุด 84° ทางเหนือ')}
+        ${box(164, 170, 142, 72, '#0d1330', 'rgba(160,175,240,.15)')}<text x="174" y="190" font-size="12" font-weight="800" fill="#7a83a8">ดาวพุธ</text><rect x="262" y="179" width="38" height="16" rx="8" fill="none" stroke="#7a83a8"/><text x="281" y="191" font-size="9" fill="#7a83a8" text-anchor="middle">ดูไม่ได้</text>${T(174, 210, 'ใกล้ดวงอาทิตย์เกินไป', 'fill="#7a83a8"')}
+        ${N(300, 18, 1)}${N(160, 104, 2)}${N(300, 124, 3)}${N(150, 174, 4)}` },
+    { id: 'sea', href: 'sea/index.html', name: 'ดวงจันทร์กับน้ำทะเล', what: 'ปฏิทินดวงจันทร์ บอกวันน้ำเกิด น้ำตาย', start: 'เปิดมาก็เห็นเดือนนี้เลย กด "เดือนถัดไป" เพื่อดูเดือนหน้า', steps: ['กด<b>เดือนก่อน / เดือนนี้ / เดือนถัดไป</b>', 'หา<b>ช่องกรอบส้ม</b> คือวันนี้', 'ดู<b>ป้ายใต้รูปจันทร์</b> ฟ้า = น้ำเกิด · กรอบประ = น้ำตาย · แดง = ใกล้โลก', 'เลื่อนลงดู<b>แผ่นปฏิทินเล็ก</b> บอกวันและเวลาของจันทร์ดับ จันทร์เพ็ญ'], read: ['น้ำเกิด = ช่วงจันทร์ดับ/เพ็ญ น้ำขึ้นสูงลงต่ำกว่าปกติ', 'น้ำตาย = ช่วงจันทร์ครึ่งดวง น้ำขึ้นลงน้อย', 'จันทร์ใกล้โลกตรงน้ำเกิด = น้ำแรงกว่าปกติ ระวังน้ำท่วมที่ต่ำ'], why: 'ช่วยวางแผนออกเรือ หาหอย วางอวน หรือเตรียมรับน้ำขึ้นสูง', old: 'ชาวประมงนับข้างขึ้นข้างแรมรู้น้ำเกิดน้ำตายมานาน เว็บนี้ใช้หลักเดียวกัน แต่คำนวณวันให้แน่นอน', tip: 'นี่ไม่ใช่ตารางน้ำขึ้นลง เวลาน้ำของท่าเรือจริงให้ดูตารางของกรมอุทกศาสตร์',
+      svg: () => `${btn(14, 12, 80, '◀ เดือนก่อน')}${btn(100, 12, 60, 'เดือนนี้')}${btn(166, 12, 84, 'เดือนถัดไป ▶')}
+        ${[0, 1, 2, 3, 4, 5, 6].map(i => { const x = 14 + i * 42, lit = [.05, 0, .02, .1, .2, .3, .4][i]; return box(x, 40, 38, 58, '#0d1330', i === 1 ? '#ff8a65' : 'rgba(160,175,240,.25)', 6) + T(x + 4, 53, String(7 + i), 'font-size="10" font-weight="700" fill="#fff"') + moon(x + 19, 68, 8, lit) + (i === 2 ? `<rect x="${x + 3}" y="81" width="32" height="13" rx="4" fill="#8fcaff"/><text x="${x + 19}" y="91" font-size="9" fill="#06213a" text-anchor="middle">น้ำเกิด</text>` : ''); }).join('')}
+        ${[0, 1, 2, 3, 4, 5, 6].map(i => { const x = 14 + i * 42, lit = [.5, .6, .7, .8, .9, 1, .95][i]; return box(x, 102, 38, 58, '#0d1330', 'rgba(160,175,240,.25)', 6) + T(x + 4, 115, String(14 + i), 'font-size="10" font-weight="700" fill="#fff"') + moon(x + 19, 130, 8, lit) + (i === 0 ? `<rect x="${x + 3}" y="143" width="32" height="13" rx="4" fill="none" stroke="#c9d1f2" stroke-dasharray="2 2"/><text x="${x + 19}" y="153" font-size="9" fill="#c9d1f2" text-anchor="middle">น้ำตาย</text>` : '') + (i === 5 ? `<text x="${x + 19}" y="154" font-size="9" fill="#ff8a65" text-anchor="middle">ใกล้โลก</text>` : ''); }).join('')}
+        <rect x="14" y="172" width="292" height="70" rx="10" fill="rgba(255,255,255,.04)" stroke="rgba(160,175,240,.25)"/><rect x="24" y="180" width="44" height="54" rx="7" fill="#f4eedd"/><rect x="24" y="180" width="44" height="14" rx="7" fill="#d0473e"/><rect x="24" y="188" width="44" height="6" fill="#d0473e"/>
+        <text x="46" y="191" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">ธ.ค. 69</text><text x="46" y="217" font-size="18" font-weight="800" fill="#1b1a22" text-anchor="middle">24</text><text x="46" y="229" font-size="7.5" fill="#6b6575" text-anchor="middle">พฤหัสฯ</text>
+        <text x="80" y="202" font-size="13" font-weight="800" fill="#fff">จันทร์เพ็ญ</text>${T(80, 222, 'เวลา')}<rect x="104" y="211" width="44" height="16" rx="4" fill="#1a1406" stroke="rgba(255,211,107,.3)"/><text x="126" y="223" font-size="11" fill="#ffe08a" text-anchor="middle" font-weight="700">08:28</text>
+        ${N(258, 22, 1)}${N(70, 44, 2)}${N(140, 100, 3)}${N(300, 178, 4)}` },
+    { id: 'log', href: 'log/index.html', name: 'สมุดบันทึกการสังเกต', what: 'จดสิ่งที่เห็นบนฟ้า หรือสิ่งที่ผู้รู้เล่า เก็บไว้ในเครื่องคุณ', start: 'เลือกประเภทบันทึก แล้วกรอกฟอร์ม', steps: ['เลือก<b>ประเภท</b> เช่น จันทร์เสี้ยว ดาว หรือสัมภาษณ์ผู้รู้', 'กรอก<b>วันที่ เวลา สถานที่</b> และสิ่งที่เห็น', 'กด<b>"บันทึก"</b> รายการจะขึ้นด้านล่าง', 'กด<b>คัดลอก CSV / JSON</b> เก็บสำรองไว้'], read: ['ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ส่งออกอินเทอร์เน็ต', 'ล้างข้อมูลเบราว์เซอร์ = บันทึกหาย ควรคัดลอกสำรองไว้', 'ลบผิด กด "เลิกทำ" ได้'], why: 'เก็บสิ่งที่เห็นจริงและความรู้จากผู้รู้ ไม่ให้สูญหาย', old: 'ความรู้เรื่องฟ้าเล่าต่อกันปากเปล่า ถ้าไม่จดก็หายได้ สมุดนี้ไม่ได้มาแทนการเล่า แต่ช่วยให้จดไว้ว่าใครเล่า เห็นที่ไหน เมื่อไร', tip: 'จะสัมภาษณ์ใคร ขออนุญาตก่อน และจดชื่อผู้เล่าไว้ด้วย',
+      svg: () => `${box(14, 14, 292, 34, '#0d1330')}${['จันทร์เสี้ยว', 'ดาวเคราะห์', 'กลุ่มดาว', 'สัมภาษณ์'].map((s, i) => btn(22 + i * 70, 21, 64, s, i === 0)).join('')}
+        ${box(14, 56, 292, 96, '#0d1330')}${T(24, 74, 'วันที่')}${box(24, 80, 80, 20, '#05070f')}${T(30, 94, '10 ธ.ค.')}${T(112, 74, 'เวลา')}${box(112, 80, 60, 20, '#05070f')}<text x="120" y="94" font-size="11" fill="#ffe08a" font-weight="700">18:34</text>${T(180, 74, 'สถานที่')}${box(180, 80, 116, 20, '#05070f')}${T(186, 94, 'หาดปากเมง')}
+        ${T(24, 118, 'ผล')}${box(24, 124, 150, 20, '#05070f')}${T(30, 138, 'เห็นด้วยตาเปล่า')}${btn(226, 124, 70, 'บันทึก', 1)}
+        ${box(14, 160, 292, 40, '#0d1330')}<path d="M24,172 h6 M24,180 h6 M24,188 h6" stroke="#ffd36b" stroke-width="2"/>${T(38, 177, '10 ธ.ค. · จันทร์เสี้ยว · หาดปากเมง', 'fill="#fff"')}${T(38, 192, 'เห็นด้วยตาเปล่า · ฟ้าโปร่ง', 'fill="#aab3d8"')}
+        ${btn(14, 212, 92, 'คัดลอก CSV')}${btn(112, 212, 96, 'คัดลอก JSON')}
+        ${N(300, 18, 1)}${N(300, 62, 2)}${N(220, 126, 3)}${N(216, 222, 4)}` },
+    { id: 'folk', href: 'folk/index.html', name: 'ดาวพื้นบ้านใต้–มลายู', what: 'เก็บชื่อดาวพื้นบ้านของคนใต้และคนมลายู ตอนนี้ยังไม่มีข้อมูลที่ตรวจแล้ว', start: 'อ่านคำถาม แล้วเอาไปถามผู้รู้ในชุมชน', steps: ['อ่าน<b>คำถามสัมภาษณ์</b> เอาไปถามชาวประมง ผู้เฒ่า โต๊ะครู', 'อ่าน<b>วิธีเก็บข้อมูลอย่างเคารพ</b> ขออนุญาต บอกเหตุผล ให้เครดิต', 'ชื่อที่จดไว้ในสมุดบันทึกจะมาขึ้นใน<b>กรอบด้านล่าง</b>', 'ถ้ากรอบยังว่าง ไปจดที่<b>สมุดบันทึก</b> เลือกประเภท "สัมภาษณ์ผู้รู้"'], read: ['ทุกชื่อในหน้านี้มาจากที่คุณจดเอง ยังไม่ได้ตรวจสอบ', 'เขียนชื่อตามเสียงที่ผู้รู้พูด และจดว่าใช้บอกอะไร เช่น ฤดูลม ตอนออกเรือ'], why: 'ช่วยเริ่มเก็บความรู้ดาวพื้นบ้านอย่างให้เกียรติผู้รู้', old: 'หน้านี้ไม่ได้มาแทนภูมิปัญญาเดิม และไม่แต่งชื่อดาวเอง เพราะยังไม่มีข้อมูลที่ตรวจแล้ว ความรู้จริงต้องมาจากผู้รู้ในชุมชน', tip: 'มีงานวิจัยหรือเอกสารที่เชื่อถือได้ ส่งมาให้ช่วยตรวจและเพิ่มได้',
+      svg: () => `${box(14, 14, 292, 96, '#0d1330')}${T(24, 34, 'แนวคำถามสัมภาษณ์', 'font-weight="700" fill="#fff"')}${['ดาวดวงนี้เรียกว่าอะไร', 'ใช้บอกฤดูหรือเวลาออกเรือไหม', 'ได้ความรู้นี้มาจากใคร'].map((s, i) => `<circle cx="32" cy="${52 + i * 20}" r="7" fill="none" stroke="#ffd36b"/><text x="32" y="${56 + i * 20}" font-size="9" fill="#ffd36b" text-anchor="middle">${i + 1}</text>` + T(46, 56 + i * 20, s)).join('')}
+        <g fill="#ffd36b"><circle cx="240" cy="40" r="2.5"/><circle cx="256" cy="48" r="2.5"/><circle cx="272" cy="44" r="2.5"/><circle cx="262" cy="70" r="2"/><circle cx="286" cy="76" r="2"/></g><path d="M240,40 L256,48 L272,44" stroke="#ffd36b" stroke-opacity=".4"/>
+        ${box(14, 120, 292, 50, '#0d1330')}${T(24, 140, 'หลักการเก็บข้อมูลอย่างเคารพ', 'font-weight="700" fill="#fff"')}${T(24, 158, 'ขออนุญาต · บอกวัตถุประสงค์ · ให้เครดิตผู้ให้ข้อมูล')}
+        ${box(14, 180, 292, 62, '#0d1330', 'rgba(255,211,107,.4)')}${T(24, 200, 'ชื่อเรียกที่รวบรวมได้ในเครื่องนี้', 'font-weight="700" fill="#fff"')}<rect x="24" y="210" width="272" height="22" rx="6" fill="none" stroke="#aab3d8" stroke-dasharray="3 3"/>${T(160, 225, 'จากสมุดบันทึกของคุณ', 'text-anchor="middle" fill="#aab3d8"')}
+        ${N(300, 20, 1)}${N(300, 126, 2)}${N(150, 238, 3)}${N(300, 186, 4)}` }];
+  const tabs = document.getElementById('gtabs'), panel = document.getElementById('gpanel');
+  tabs.innerHTML = G.map((g, i) => `<button role="tab" data-i="${i}" aria-selected="${i === 0}">${g.name}</button>`).join('');
+  const show = i => { const g = G[i];
+    for (const b of tabs.children) b.setAttribute('aria-selected', b.dataset.i == i);
+    panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
+    panel.innerHTML = `<div class="gpic"><svg viewBox="0 0 320 254" role="img" aria-label="ภาพตัวอย่างหน้า${g.name} พร้อมหมายเลขขั้นตอน" font-family="var(--sys)">${g.svg()}</svg></div>
+      <div><h3>${g.name}</h3><p class="gw">${g.what}</p><p class="gstart"><span>เริ่มเลย</span>${g.start}</p><ol class="gsteps">${g.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>
+      <div class="gread"><b>ดูผลยังไง</b><ul>${g.read.map(s => `<li>${s}</li>`).join('')}</ul></div>
+      <div class="gwhy"><div><b>ใช้ทำอะไร</b><p>${g.why}</p></div><div><b>ต่างจากวิธีเดิมยังไง</b><p>${g.old}</p></div></div><p class="gtip">💡 ${g.tip}</p>
+      <a class="btn go" href="${g.href}">เปิดหน้า${g.name} →</a></div>`; };
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  show(0);
+})();
+}
+</script>
+</body>
+</html>

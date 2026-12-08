@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ทิศกิบลัตและแนววัด</title>
+<meta name="claude:search" content="เครื่องมือหาทิศกิบลัตและตรวจแนวแกนมัสยิดหรือโบสถ์เทียบกับดวงอาทิตย์ ใส่พิกัดและทิศของอาคาร ดูหน้าปัดเข็มทิศ วันที่เงาแดดชี้ทิศกิบลัต และวันที่ดวงอาทิตย์ขึ้นหรือตกตรงแนวอาคาร ธีมสมุดไทยโบราณ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media(max-width:820px){.tool{grid-template-columns:1fr}}
+.dialbox{position:sticky;top:70px}
+@media(max-width:820px){.dialbox{position:static}}
+.dial{position:relative;aspect-ratio:1/1;max-height:520px;margin:auto}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14.5px;margin-top:8px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px}
+.steps li::before{content:counter(s);font:700 18px/34px var(--sys);text-align:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--paper)}
+.rq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:12px 0}
+.rq div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rq b{font:700 20px/1.45 var(--sys);color:var(--gold);display:block}
+.rq div.past{background:transparent;border-style:dashed;color:var(--mute)}.rq .past b{color:var(--mute)}
+.dialbox .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="เมนูหลัก"><div class="wrap top"><a class="home" href="../index.html"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.7A8 8 0 0 1 15 3z" fill="currentColor"/></svg>ทะเลดาวใต้</a><span class="crumb">/ ทิศกิบลัตและแนววัด</span><a class="guide" href="../index.html#guide"><span class="gi" aria-hidden="true">📖</span>วิธีใช้<span class="gs">ใช้ไม่เป็น? กดดู</span></a></div><div class="wrap tabs"><span class="hov" aria-hidden="true"></span><a href="../index.html">ภาพรวม</a><a href="../hilal/index.html">ดูจันทร์เสี้ยว</a><a href="../qibla/index.html" aria-current="page">ทิศกิบลัตและแนววัด</a><a href="../sky/index.html">ท้องฟ้าคืนนี้</a><a href="../sea/index.html">จันทร์กับน้ำทะเล</a><a href="../log/index.html">สมุดบันทึก</a><a href="../folk/index.html">ดาวพื้นบ้าน</a></div></nav>
+
+<main class="wrap">
+  <div style="padding-block:22px 6px"><h1>ทิศกิบลัตและแนวศาสนสถาน</h1>
+    <p>ใส่ตำแหน่งและทิศที่อาคารหันไป แล้วดูว่าตรงกับทิศกิบลัตแค่ไหน และดวงอาทิตย์ขึ้นหรือตกตรงแนวอาคารวันไหนของปี</p></div>
+
+  <div class="tool">
+    <div class="card">
+      <h2>1. อาคารอยู่ที่ไหน</h2>
+      <label for="bname">ชื่ออาคาร (ไม่ใส่ก็ได้)</label><input id="bname" placeholder="เช่น มัสยิดประจำหมู่บ้าน">
+      <label for="place">ตำแหน่ง</label><select id="place"></select>
+      <form id="customBox" hidden><label for="cll">ละติจูด, ลองจิจูด ของอาคาร (คัดลอกจาก Google Maps)</label><div class="row"><input id="cll" inputmode="decimal" placeholder="6.8695, 101.2501"><button class="go">ใช้</button></div><div class="err"></div></form>
+      <p class="mute" style="font-size:14.5px;margin-top:6px">ตำแหน่งในรายการเป็นตัวเมืองโดยประมาณ ถ้าวัดอาคารจริงให้เลือก "พิกัดของฉัน" แล้ววางพิกัดของอาคาร</p>
+
+      <h2 style="margin-top:18px">2. อาคารหันไปทางไหน</h2>
+      <div class="seg" role="group" aria-label="วิธีวัดทิศ"><button data-m="1" aria-pressed="true">รู้องศาแล้ว</button><button data-m="2" aria-pressed="false">วัดด้วยเข็มทิศ</button><button data-m="3" aria-pressed="false">จากสองพิกัด</button></div>
+      <div data-p="1"><label for="az">ทิศแกนอาคาร (องศาจากทิศเหนือจริง ตามเข็มนาฬิกา)</label><input id="az" type="number" step="0.1" min="0" max="360" value="290"></div>
+      <div data-p="2" hidden><div class="row"><div><label for="cm">ค่าที่อ่านจากเข็มทิศ (°)</label><input id="cm" type="number" step="0.5" value="291"></div><div><label for="dec">ค่าเบี่ยงแม่เหล็ก (°, ตะวันออก +)</label><input id="dec" type="number" step="0.1" value="0"></div></div>
+        <p class="mute" style="font-size:14.5px">หาค่าเบี่ยงแม่เหล็กของพื้นที่ได้จาก <a href="https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml">เครื่องคำนวณของ NOAA</a> วางโทรศัพท์ห่างเหล็กและสายไฟ วัดซ้ำ 3 ครั้งแล้วเฉลี่ย</p></div>
+      <div data-p="3" hidden><div class="row"><div><label for="pb">พิกัดด้านหลังอาคาร</label><input id="pb" placeholder="6.86950, 101.25000"></div><div><label for="pf">พิกัดด้านหน้า (ทางมิห์รอบ/พระประธาน)</label><input id="pf" placeholder="6.86960, 101.24960"></div></div></div>
+      <label for="hz">ขอบฟ้าทางทิศนั้นสูงกี่องศา (ภูเขา ต้นไม้)</label><input id="hz" type="number" step="0.5" min="0" max="20" value="0">
+      <div class="row" style="margin-top:14px"><button class="go" id="save">เก็บอาคารนี้ไว้ในรายการ</button></div>
+    </div>
+
+    <div class="dialbox card">
+      <div class="dial"><svg id="dial" viewBox="-200 -200 400 400" role="img" aria-label="หน้าปัดเข็มทิศ แสดงทิศกิบลัต แกนอาคาร และช่วงทิศที่ดวงอาทิตย์ขึ้นและตกตลอดปี"></svg></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>ทิศกิบลัต</span><span><i style="background:var(--gold)"></i>แกนอาคาร</span><span><i style="background:var(--sea);opacity:.5"></i>ช่วงตะวันขึ้น-ตกทั้งปี</span><span><i style="background:var(--gold2);height:2px"></i>ตะวันขึ้น-ตกวันนี้</span></div>
+      <div class="figs" id="figs"></div>
+      <p id="verdict" style="font-size:17px"></p>
+    </div>
+  </div>
+
+  <section class="band" id="rasd"><div class="card">
+    <h2>วันที่เงาแดดชี้ทิศกิบลัต</h2>
+    <p>ปีละสองครั้ง ดวงอาทิตย์อยู่ตรงศีรษะเหนือกะอ์บะฮ์พอดี ในภาษามลายูและอินโดนีเซียเรียกวันนี้ว่า <i>ร็อศดุลกิบลัต</i> (Rashdul Kiblat) ในเวลานั้นทั่วภาคใต้ดวงอาทิตย์ยังสูงราว 30° ทางทิศตะวันตก เงาของเสาที่ตั้งตรงจึงชี้ไปทิศตรงข้ามกิบลัตพอดี ไม่ต้องใช้เข็มทิศเลย</p>
+    <div class="rq" id="rqList"></div>
+    <ol class="steps">
+      <li>ปักเสาหรือแขวนลูกดิ่งให้ตั้งตรงบนพื้นเรียบที่แดดส่องถึง ก่อนเวลาสัก 10 นาที</li>
+      <li>เมื่อถึงเวลาในตาราง (เทียบนาฬิกากับเวลามาตรฐาน) ทำเครื่องหมายตามแนวเงา</li>
+      <li>ลากเส้นจากปลายเงาไปที่โคนเสา แล้วต่อเลยไป นั่นคือทิศกิบลัต</li>
+    </ol>
+    <p class="mute" style="font-size:14.5px;margin-top:12px">ตรวจแล้ว: เวลาที่คำนวณได้ตรงกับประกาศของกระทรวงศาสนาอินโดนีเซียปี 2026 (27–28 พ.ค. 16:18 น. และ 15–16 ก.ค. 16:27 น. ตามเวลา WIB ซึ่งเท่ากับเวลาไทย) ภายใน 1 นาที</p>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="grid2">
+    <div class="card"><h2>วันที่ดวงอาทิตย์ตรงแนวอาคาร</h2>
+      <p class="mute" style="font-size:15px">นับเมื่อขอบบนดวงอาทิตย์แตะขอบฟ้าที่สูงตามที่ใส่ไว้ ปี <input id="yr" type="number" value="2026" style="width:6.5em;min-height:38px;display:inline-block"></p>
+      <ul id="dates" style="padding-left:20px"></ul>
+      <p class="note" id="warn" hidden></p></div>
+    <div class="card"><h2>รายการอาคารที่เก็บไว้</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>พิกัด</th><th class="n">แกน</th><th class="n">ต่างจากกิบลัต</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+      <p class="mute" id="empty" style="font-size:15px">ยังไม่มีอาคารในรายการ กด "เก็บอาคารนี้ไว้ในรายการ" ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น</p>
+      <div class="row"><button id="csv">คัดลอกเป็น CSV</button></div></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><details class="card"><summary>หลักการคำนวณและข้อควรระวัง</summary>
+    <p>ทิศกิบลัตคือทิศตามเส้นวงกลมใหญ่ (ทางที่สั้นที่สุดบนผิวโลก) จากอาคารไปยังกะอ์บะฮ์ ที่พิกัด 21.42249° N, 39.82621° E (<a href="https://www.latlong.net/place/the-kaaba-mecca-saudi-arabia-12639.html">latlong.net</a>) ทั่วภาคใต้ของไทยได้ค่าราว 290–291° คือทิศตะวันตกเฉียงเหนือเล็กน้อย</p>
+    <p>วันร็อศดุลกิบลัต หาจากวันที่มุมเดคลิเนชันของดวงอาทิตย์เท่ากับละติจูดกะอ์บะฮ์ และเวลาที่ดวงอาทิตย์ผ่านเมริเดียนของมักกะฮ์ ตำแหน่งดวงอาทิตย์คำนวณด้วย Astronomy Engine</p>
+    <p>แนวอาคารกับดวงอาทิตย์: วัดไทยจำนวนมากหันหน้าโบสถ์ทางทิศตะวันออก ซึ่งตรงกับดวงอาทิตย์ขึ้นวันวิษุวัตเสมอ จึงสรุปไม่ได้จากการวัดอย่างเดียวว่าผู้สร้างตั้งใจหันตามดวงอาทิตย์ ต้องมีหลักฐานประกอบ เช่น เอกสาร คำบอกเล่า หรือการวัดอาคารจำนวนมากแล้วทดสอบทางสถิติ</p>
+    <p>การกำหนดทิศกิบลัตของมัสยิดเป็นเรื่องของผู้รู้ทางศาสนาในพื้นที่ เครื่องมือนี้ใช้เพื่อการเรียนรู้และตรวจสอบเบื้องต้นเท่านั้น</p>
+  </details></section>
+</main>
+<footer class="wrap"><p>ทะเลดาวใต้ · คำนวณด้วย Astronomy Engine 2.1.19 · เวลาประเทศไทย (UTC+7)</p></footer>
+
+<script src="../js/vendor/astronomy.browser.min.js"></script>
+<script src="../js/southsky.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+{
+const A = window.Astronomy, S = window.SouthSky, U = window.UI;
+const $ = id => document.getElementById(id);
+let mode = U.get('qmode', 1), place = U.placeSelect($('place'), p => { place = p; run(); });
+for (const id of ['az', 'cm', 'dec', 'pb', 'pf', 'hz', 'bname']) { const v = U.get('q-' + id, null); if (v != null) $(id).value = v; $(id).addEventListener('input', () => { U.set('q-' + id, $(id).value); run(); }); }
+$('yr').value = U.today()[0];
+$('yr').addEventListener('change', run);
+function setMode(m) { mode = m; U.set('qmode', m); document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); document.querySelectorAll('[data-p]').forEach(p => p.hidden = +p.dataset.p !== m); }
+document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { setMode(+b.dataset.m); run(); }));
+setMode(mode);
+
+function axis() {
+  if (mode === 1) return parseFloat($('az').value);
+  if (mode === 2) return S.norm(parseFloat($('cm').value) + (parseFloat($('dec').value) || 0));
+  const b = U.parseLL($('pb').value), f = U.parseLL($('pf').value);
+  return b && f ? S.bearing(b[0], b[1], f[0], f[1]) : NaN;
+}
+
+function dial(az, q, al, today) {
+  const R = 150, P = (a, r) => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
+  const sector = (a1, a2, r1, r2) => { const [x1, y1] = P(a1, r2), [x2, y2] = P(a2, r2), [x3, y3] = P(a2, r1), [x4, y4] = P(a1, r1); return `M${x1},${y1}A${r2},${r2} 0 0 1 ${x2},${y2}L${x3},${y3}A${r1},${r1} 0 0 0 ${x4},${y4}Z`; };
+  let g = `<circle r="${R + 20}" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/><circle r="${R}" fill="none" stroke="var(--line)"/>`;
+  g += `<path d="${sector(al.riseRange[0], al.riseRange[1], R - 34, R)}" fill="var(--sea)" opacity=".35"/><path d="${sector(al.setRange[0], al.setRange[1], R - 34, R)}" fill="var(--sea)" opacity=".35"/>`;
+  for (let a = 0; a < 360; a += 10) { const [x1, y1] = P(a, R + 20), [x2, y2] = P(a, R + (a % 90 ? 12 : 4)); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="${a % 90 ? 1 : 2}"/>`; }
+  for (const [t, a] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) { const [x, y] = P(a, R - 50); g += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--mute)">${t}</text>`; }
+  for (const a of [today.rise, today.set]) if (isFinite(a)) { const [x, y] = P(a, R); g += `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="var(--gold2)" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${x}" cy="${y}" r="7" fill="var(--gold2)"/>`; }
+  if (isFinite(az)) { const [x, y] = P(az, R + 8), [bx, by] = P(az + 180, R - 20); g += `<line x1="${bx}" y1="${by}" x2="${x}" y2="${y}" stroke="var(--gold)" stroke-width="6" stroke-linecap="round"/><rect x="-16" y="-26" width="32" height="52" rx="3" fill="var(--paper2)" stroke="var(--gold)" stroke-width="2" transform="rotate(${az})"/>`; }
+  const [qx, qy] = P(q, R + 14); g += `<line x1="0" y1="0" x2="${qx}" y2="${qy}" stroke="var(--red)" stroke-width="4"/><circle cx="${qx}" cy="${qy}" r="9" fill="var(--red)"/>`;
+  g += `<circle r="5" fill="var(--ink)"/>`;
+  $('dial').innerHTML = g;
+}
+
+let last = null;
+function run() {
+  const az = axis(), hz = parseFloat($('hz').value) || 0, yr = parseInt($('yr').value) || U.today()[0];
+  const q = S.qibla(place.lat, place.lon), al = S.alignments(place.lat, place.lon, isFinite(az) ? az : 90, hz, yr);
+  const [y, m, d] = U.today(), di = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(yr, 0, 1)) / 864e5);
+  const today = { rise: al.c.rise[di] ? al.c.rise[di].az : NaN, set: al.c.set[di] ? al.c.set[di].az : NaN };
+  dial(az, q.az, al, today);
+  const dev = isFinite(az) ? S.diff(az, q.az) : NaN;
+  $('figs').innerHTML = [[q.az.toFixed(1) + '°', 'ทิศกิบลัต'], [Math.round(q.km).toLocaleString('th-TH') + ' กม.', 'ระยะถึงกะอ์บะฮ์'],
+    [isFinite(az) ? az.toFixed(1) + '°' : '–', 'แกนอาคาร'], [isFinite(dev) ? (dev > 0 ? '+' : '') + dev.toFixed(1) + '°' : '–', 'ต่างจากกิบลัต']]
+    .map(([b, s]) => `<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('verdict').textContent = !isFinite(dev) ? 'ใส่ทิศแกนอาคารให้ครบก่อน' : Math.abs(dev) < 1 ? 'แกนอาคารตรงกับทิศกิบลัตภายใน 1°' :
+    `แกนอาคารเบนไปทาง${dev > 0 ? 'ขวา (เหนือ)' : 'ซ้าย (ใต้)'}ของทิศกิบลัต ${Math.abs(dev).toFixed(1)}° ${Math.abs(dev) <= 3 ? 'ซึ่งน้อยกว่าความคลาดเคลื่อนของเข็มทิศโทรศัพท์ทั่วไป' : ''}`;
+  // วันที่ดวงอาทิตย์ตรงแนว
+  if (!isFinite(az)) $('dates').innerHTML = '<li>ใส่ทิศแกนอาคารก่อน</li>';
+  else $('dates').innerHTML = al.ev.length ? al.ev.map(e => `<li><b class="nw">${U.date(e.t)}</b> เวลา ${U.time(e.t)} น. ดวงอาทิตย์${e.kind}${e.near ? ` <span class="mute">(${e.near.k === 0 ? 'ตรงวัน' : 'ห่าง ' + Math.abs(e.near.k) + ' วันจาก'}${e.near.nm})</span>` : ''}</li>`).join('')
+    : `<li>แนว ${az.toFixed(1)}° อยู่นอกช่วงที่ดวงอาทิตย์ขึ้น (${al.riseRange.map(v => v.toFixed(0)).join('–')}°) และตก (${al.setRange.map(v => v.toFixed(0)).join('–')}°) จึงไม่มีวันที่ตรงแนว</li>`;
+  const w = $('warn'); w.hidden = !(isFinite(az) && (Math.abs(S.diff(az, 90)) < 1.5 || Math.abs(S.diff(az, 270)) < 1.5));
+  w.textContent = 'แนวนี้เกือบตรงทิศตะวันออก-ตะวันตก ซึ่งตรงกับดวงอาทิตย์วันวิษุวัตอยู่แล้ว จึงแยกไม่ได้ว่าผู้สร้างตั้งใจหันตามดวงอาทิตย์หรือหันตามทิศตามธรรมเนียม';
+  // ร็อศดุลกิบลัต ปีนี้และปีหน้า
+  const now = Date.now(), obs = new A.Observer(place.lat, place.lon, 0);
+  $('rqList').innerHTML = [U.today()[0], U.today()[0] + 1].flatMap(Y => S.rasdQibla(Y).map(r => r.days)).map(ds => {
+    const sun = S.altaz(A.Body.Sun, ds[0].t, obs, true), past = ds[1].t.date.getTime() < now;
+    return `<div class="${past ? 'past' : ''}"><b>${U.date(ds[0].t.date)} และ ${U.date(ds[1].t.date)}</b>เวลา ${U.time(ds[0].t.date)} น.${ds[1].t.date.getUTCMinutes() !== ds[0].t.date.getUTCMinutes() ? ' / ' + U.time(ds[1].t.date) + ' น.' : ''}<br><span class="mute" style="font-size:14.5px">${past ? 'ผ่านไปแล้ว' : `ที่${U.esc(place.name)} ดวงอาทิตย์สูง ${sun.alt.toFixed(0)}° ทิศ ${sun.az.toFixed(1)}°`}</span></div>`;
+  }).join('');
+  last = { name: $('bname').value.trim() || 'ไม่ระบุชื่อ', lat: place.lat, lon: place.lon, az, dev, ev: al.ev.map(e => U.date(e.t) + ' ' + e.kind).join('; ') };
+}
+
+const KEY = 'qibla-list';
+function renderList() {
+  const l = U.get(KEY, []); $('empty').hidden = l.length > 0;
+  $('list').innerHTML = l.map((t, i) => `<tr><td>${U.esc(t.name)}</td><td class="nw">${(+t.lat).toFixed(4)}, ${(+t.lon).toFixed(4)}</td><td class="n">${isFinite(t.az) ? (+t.az).toFixed(1) + '°' : '–'}</td><td class="n">${isFinite(t.dev) ? (+t.dev).toFixed(1) + '°' : '–'}</td><td><button data-del="${i}" aria-label="ลบ">ลบ</button></td></tr>`).join('');
+}
+$('list').addEventListener('click', e => { const i = e.target.dataset.del; if (i !== undefined) { const l = U.get(KEY, []); l.splice(+i, 1); U.set(KEY, l); renderList(); } });
+$('save').addEventListener('click', () => { run(); if (!last || !isFinite(last.az)) return; const l = U.get(KEY, []); l.push(last); U.set(KEY, l); renderList(); $('save').textContent = 'เก็บแล้ว'; setTimeout(() => $('save').textContent = 'เก็บอาคารนี้ไว้ในรายการ', 1500); });
+$('csv').addEventListener('click', async () => {
+  const l = U.get(KEY, []), csv = 'name,lat,lon,axis_deg,diff_from_qibla_deg,sun_aligned_dates\n' + l.map(t => [t.name, t.lat, t.lon, (+t.az).toFixed(1), (+t.dev).toFixed(1), t.ev].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  try { await navigator.clipboard.writeText(csv); $('csv').textContent = 'คัดลอกแล้ว'; } catch (e) { $('csv').textContent = 'คัดลอกไม่ได้'; }
+  setTimeout(() => $('csv').textContent = 'คัดลอกเป็น CSV', 1800);
+});
+run(); renderList();
+}
+</script>
+</body>
+</html>

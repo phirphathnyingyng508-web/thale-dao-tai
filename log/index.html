@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สมุดบันทึกการสังเกต</title>
+<meta name="claude:search" content="สมุดบันทึกการดูท้องฟ้าและการสัมภาษณ์ผู้รู้ในชุมชน จดวันเวลา สถานที่ สิ่งที่เห็น สภาพฟ้า แล้วเว็บคำนวณผลจากแบบจำลองมาเทียบให้ เช่น เกณฑ์จันทร์เสี้ยว Odeh คัดลอกออกเป็น CSV หรือ JSON ได้ ธีมสมุดไทยโบราณ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+@media(max-width:860px){.lay{grid-template-columns:1fr}}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:6px}
+.types button{justify-content:center;font-size:15px;padding:6px 8px}
+.types button[aria-pressed=true]{background:var(--gold);color:#1a1300}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:420px){.r2{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15.5px}
+.chk input{width:22px;min-height:22px;margin-top:3px;flex:none}
+.entry{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.entry header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.entry header b{font-size:17px}
+.entry .meta{font-size:14.5px;color:var(--mute)}
+.entry .calc{font-size:15px;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.entry .acts{display:flex;gap:6px;justify-content:flex-end}
+.entry .acts button{min-height:38px;padding:4px 12px;font-size:14.5px}
+.entry.sample{border-style:dashed}
+.list{display:grid;gap:10px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20}
+.toast button{min-height:36px;color:var(--bg);border-color:var(--bg)}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="เมนูหลัก"><div class="wrap top"><a class="home" href="../index.html"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.7A8 8 0 0 1 15 3z" fill="currentColor"/></svg>ทะเลดาวใต้</a><span class="crumb">/ สมุดบันทึก</span><a class="guide" href="../index.html#guide"><span class="gi" aria-hidden="true">📖</span>วิธีใช้<span class="gs">ใช้ไม่เป็น? กดดู</span></a></div><div class="wrap tabs"><span class="hov" aria-hidden="true"></span><a href="../index.html">ภาพรวม</a><a href="../hilal/index.html">ดูจันทร์เสี้ยว</a><a href="../qibla/index.html">ทิศกิบลัตและแนววัด</a><a href="../sky/index.html">ท้องฟ้าคืนนี้</a><a href="../sea/index.html">จันทร์กับน้ำทะเล</a><a href="../log/index.html" aria-current="page">สมุดบันทึก</a><a href="../folk/index.html">ดาวพื้นบ้าน</a></div></nav>
+
+<main class="wrap">
+  <div style="padding-block:22px 6px"><h1>สมุดบันทึกการสังเกต</h1>
+    <p>จดสิ่งที่เห็นจริงบนท้องฟ้า หรือสิ่งที่ผู้รู้ในชุมชนเล่าให้ฟัง เว็บจะคำนวณค่าจากแบบจำลองมาวางเทียบให้ทันที เก็บไว้ทำโครงงานได้</p></div>
+
+  <div class="lay">
+    <form class="card" id="form" autocomplete="off">
+      <h2 id="formTitle">บันทึกใหม่</h2>
+      <div class="types" role="group" aria-label="ประเภทบันทึก" id="types">
+        <button type="button" data-t="hilal">จันทร์เสี้ยว</button><button type="button" data-t="moonplanet">จันทร์และดาวเคราะห์</button><button type="button" data-t="star">ดาวและกลุ่มดาว</button><button type="button" data-t="other">ปรากฏการณ์อื่น</button><button type="button" data-t="interview">สัมภาษณ์ผู้รู้</button>
+      </div>
+      <div class="r2"><div><label for="fDate">วันที่</label><input type="date" id="fDate" required></div><div><label for="fTime">เวลา</label><input type="time" id="fTime" required></div></div>
+      <label for="place">สถานที่</label><select id="place"></select>
+      <div id="customBox" hidden><label for="cll">ละติจูด, ลองจิจูด</label><div class="row"><input id="cll" inputmode="decimal" placeholder="7.0086, 100.4747"><button type="button" class="go" id="cllGo">ใช้</button></div><div class="err"></div></div>
+      <label for="fWho">ผู้บันทึก</label><input id="fWho" placeholder="ชื่อหรือชื่อกลุ่ม">
+
+      <div data-g="obs">
+        <label for="fWhat">ดูอะไร</label><input id="fWhat" placeholder="เช่น จันทร์เสี้ยวค่ำแรกของเดือนรอมฎอน">
+        <div class="r2"><div><label for="fRes">ผล</label><select id="fRes"><option value="eye">เห็นด้วยตาเปล่า</option><option value="scope">เห็นด้วยกล้องเท่านั้น</option><option value="no">ไม่เห็น</option></select></div>
+          <div><label for="fSky">สภาพฟ้า</label><select id="fSky"><option>แจ่มใส</option><option>เมฆบางส่วน</option><option>เมฆมาก</option><option>หมอกควัน</option><option>ฝนตก</option></select></div></div>
+      </div>
+      <div data-g="int" hidden>
+        <div class="r2"><div><label for="iName">ผู้ให้ข้อมูล</label><input id="iName" placeholder="ชื่อ หรือรหัส เช่น ผู้ให้ข้อมูล A"></div><div><label for="iRole">อาชีพหรือบทบาท</label><input id="iRole" placeholder="เช่น ชาวประมง โต๊ะอิหม่าม"></div></div>
+        <div class="r2"><div><label for="iLang">ภาษาที่ใช้เรียก</label><select id="iLang"><option>ไทยถิ่นใต้</option><option>มลายูถิ่น</option><option>ไทยกลาง</option><option>อื่น ๆ</option></select></div><div><label for="iTerm">ชื่อที่เรียก (เขียนตามเสียง)</label><input id="iTerm" placeholder="ชื่อดาว ลม หรือฤดู"></div></div>
+        <label for="iUse">ใช้บอกอะไร</label><select id="iUse"><option>ฤดูกาลหรือการเพาะปลูก</option><option>การออกเรือ หาปลา</option><option>ทิศทางและการเดินทาง</option><option>วันสำคัญทางศาสนาหรือประเพณี</option><option>อื่น ๆ</option></select>
+        <label for="iFrom">ได้ความรู้นี้มาจากใคร</label><input id="iFrom" placeholder="เช่น พ่อ ปู่ ครูสอนศาสนา">
+        <label class="chk"><input type="checkbox" id="iOk"> ผู้ให้ข้อมูลยินยอมให้บันทึกและใช้ในโครงงาน</label>
+      </div>
+      <label for="fNote">บันทึกเพิ่มเติม</label><textarea id="fNote" placeholder="สิ่งที่สังเกตเห็น ทิศ มุมโดยประมาณ อุปกรณ์ที่ใช้"></textarea>
+      <div class="err" id="fErr"></div>
+      <div class="row" style="margin-top:12px"><button class="go" type="submit" id="fSave">บันทึก</button><button type="button" id="fCancel" hidden>ยกเลิกการแก้ไข</button></div>
+    </form>
+
+    <div>
+      <div class="sum" id="sum"></div>
+      <div class="row" style="margin-bottom:12px"><div style="flex:2 1 200px"><label for="q">ค้นหา</label><input id="q" type="search" placeholder="คำในบันทึก ชื่อสถานที่ ชื่อดาว"></div>
+        <div><label for="ft">ประเภท</label><select id="ft"><option value="">ทั้งหมด</option><option value="hilal">จันทร์เสี้ยว</option><option value="moonplanet">จันทร์และดาวเคราะห์</option><option value="star">ดาวและกลุ่มดาว</option><option value="other">ปรากฏการณ์อื่น</option><option value="interview">สัมภาษณ์ผู้รู้</option></select></div></div>
+      <div class="list" id="list"></div>
+      <details class="card" style="margin-top:16px"><summary>สำรองหรือย้ายข้อมูล</summary>
+        <p class="mute" style="font-size:15px">บันทึกอยู่ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างประวัติหรือเปลี่ยนเครื่องจะหาย ควรคัดลอกเก็บไว้เป็นระยะ</p>
+        <div class="row"><button type="button" id="cpCsv">คัดลอก CSV</button><button type="button" id="cpJson">คัดลอก JSON</button></div>
+        <label for="imp">นำเข้า: วาง JSON ที่คัดลอกไว้</label><textarea id="imp"></textarea>
+        <div class="row" style="margin-top:8px"><button type="button" id="doImp">นำเข้า (เพิ่มต่อจากของเดิม)</button></div><div class="err" id="impMsg"></div>
+      </details>
+    </div>
+  </div>
+</main>
+<footer class="wrap"><p>ทะเลดาวใต้ · ค่าเทียบจากแบบจำลอง: เกณฑ์ Odeh (2004) จากหน้าดูจันทร์เสี้ยว และตำแหน่งดวงจันทร์จาก Astronomy Engine</p></footer>
+
+<script src="../js/vendor/astronomy.browser.min.js"></script>
+<script src="../js/southsky.js"></script>
+<script src="../hilal/js/hilal.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+{
+const A = window.Astronomy, S = window.SouthSky, H = window.Hilal, U = window.UI;
+const $ = id => document.getElementById(id);
+const TYPE = { hilal: 'จันทร์เสี้ยว', moonplanet: 'จันทร์และดาวเคราะห์', star: 'ดาวและกลุ่มดาว', other: 'ปรากฏการณ์อื่น', interview: 'สัมภาษณ์ผู้รู้' };
+const RES = { eye: 'เห็นด้วยตาเปล่า', scope: 'เห็นด้วยกล้องเท่านั้น', no: 'ไม่เห็น' };
+const ZONE = { A: 'ตาเปล่าน่าจะเห็น', B: 'อาจเห็นด้วยตาเปล่า', C: 'ต้องใช้กล้อง', D: 'ไม่น่าเห็น' };
+let type = U.get('logtype', 'hilal'), editing = null, place;
+// ช่องสถานที่: ใช้ตัวเลือกร่วม แต่กล่องพิกัดเป็น div (อยู่ในฟอร์มหลัก) จึงผูกปุ่มเอง
+place = U.placeSelect($('place'), p => { place = p; });
+$('cllGo').onclick = () => {
+  const ll = U.parseLL($('cll').value), err = $('customBox').querySelector('.err');
+  if (!ll) { err.textContent = 'พิมพ์เป็น ละติจูด, ลองจิจูด'; return; }
+  err.textContent = ''; $('customBox').hidden = true;
+  place = { id: 'custom', name: `พิกัด ${ll[0].toFixed(4)}, ${ll[1].toFixed(4)}`, lat: ll[0], lon: ll[1] };
+  U.set('custom', place); U.set('place', 'custom'); const o = $('place').querySelector('[value=custom]'); o.textContent = place.name; $('place').value = 'custom';
+};
+
+function setType(t) {
+  type = t; U.set('logtype', t);
+  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  document.querySelector('[data-g=obs]').hidden = t === 'interview';
+  document.querySelector('[data-g=int]').hidden = t !== 'interview';
+  if (t === 'hilal' && !editing) $('fTime').value = '18:30';
+}
+$('types').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setType(b.dataset.t); });
+function resetForm() {
+  editing = null; $('form').reset(); $('formTitle').textContent = 'บันทึกใหม่'; $('fCancel').hidden = true; $('fSave').textContent = 'บันทึก';
+  $('fDate').value = U.iso(...U.today()); const n = new Date(Date.now() + 7 * 36e5); $('fTime').value = String(n.getUTCHours()).padStart(2, '0') + ':' + String(n.getUTCMinutes()).padStart(2, '0');
+  $('fWho').value = U.get('who', ''); setType(type);
+}
+
+// ค่าจากแบบจำลองสำหรับเทียบ
+function model(e) {
+  const [y, m, d] = U.parseISO(e.date);
+  if (e.type === 'hilal') {
+    const ev = H.evening(y, m, d, e.lat, e.lon, 0);
+    if (!ev || !(ev.ageH > 0) || !ev.odeh) return { text: 'ค่ำนี้ดวงจันทร์ยังไม่ผ่านจันทร์ดับ หรือตกก่อนดวงอาทิตย์ แบบจำลองบอกว่าไม่มีจันทร์เสี้ยวให้เห็น', zone: 'D' };
+    return { zone: ev.odeh.zone, text: `เกณฑ์ Odeh โซน ${ev.odeh.zone} (${ZONE[ev.odeh.zone]}) · อายุจันทร์ ${ev.ageH.toFixed(1)} ชม. · มุมเงยตอนตะวันตก ${ev.moonAlt.toFixed(1)}° · MABIMS ${ev.mabims ? 'ผ่าน' : 'ไม่ผ่าน'}` };
+  }
+  const [hh, mi] = e.time.split(':').map(Number), t = A.MakeTime(new Date(Date.UTC(y, m - 1, d, hh - 7, mi)));
+  const obs = new A.Observer(e.lat, e.lon, 0), mo = S.altaz(A.Body.Moon, t, obs, true), su = S.altaz(A.Body.Sun, t, obs, true);
+  return { text: `ขณะนั้น ดวงอาทิตย์สูง ${su.alt.toFixed(0)}° · ดวงจันทร์สูง ${mo.alt.toFixed(0)}° สว่าง ${Math.round(A.Illumination(A.Body.Moon, t).phase_fraction * 100)}%` };
+}
+function agree(e) {
+  if (e.type !== 'hilal' || !e.model || !e.model.zone) return '';
+  const seen = e.res !== 'no', pred = { A: 'eye', B: 'eye', C: 'scope', D: 'no' }[e.model.zone];
+  const ok = seen === (pred !== 'no');
+  return ` <span class="tag ${ok ? 'ok' : 'red'}">${ok ? 'ตรงกับแบบจำลอง' : 'ไม่ตรงกับแบบจำลอง'}</span>`;
+}
+
+const load = () => U.get('log', []);
+const save = l => U.set('log', l);
+const SAMPLE = [
+  { id: 's1', sample: true, type: 'hilal', date: '2026-02-18', time: '18:45', place: 'หาดปากเมง ตรัง', lat: 7.505, lon: 99.311, who: 'ชมรมดาราศาสตร์', what: 'จันทร์เสี้ยวต้นเดือนรอมฎอน', res: 'eye', sky: 'เมฆบางส่วน', note: 'ตัวอย่างการกรอกเท่านั้น ไม่ใช่ผลการสังเกตจริง' },
+  { id: 's2', sample: true, type: 'interview', date: '2026-11-02', time: '16:00', place: 'ปากบารา สตูล', lat: 6.861, lon: 99.722, who: 'ชมรมดาราศาสตร์', name: 'ผู้ให้ข้อมูล A', role: 'ชาวประมงพื้นบ้าน', lang: 'มลายูถิ่น', term: '(ชื่อตามที่ผู้ให้ข้อมูลออกเสียง)', use: 'การออกเรือ หาปลา', from: 'พ่อ', ok: true, note: 'ตัวอย่างการกรอกเท่านั้น ไม่ใช่ข้อมูลจริง' }];
+SAMPLE.forEach(e => e.model = model(e));
+
+function render() {
+  const all = load(), show = all.length ? all : SAMPLE, q = $('q').value.trim().toLowerCase(), ft = $('ft').value;
+  const list = show.filter(e => (!ft || e.type === ft) && (!q || JSON.stringify(e).toLowerCase().includes(q))).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  const hil = all.filter(e => e.type === 'hilal' && e.model && e.model.zone), match = hil.filter(e => agree(e).includes('ตรงกับ'));
+  $('sum').innerHTML = [[all.length, 'บันทึกทั้งหมด'], [hil.length, 'ดูจันทร์เสี้ยว'], [hil.length ? Math.round(match.length / hil.length * 100) + '%' : '–', 'ตรงกับแบบจำลอง'], [all.filter(e => e.type === 'interview').length, 'สัมภาษณ์ผู้รู้']]
+    .map(([b, s]) => `<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('list').innerHTML = (all.length ? '' : '<p class="note">ยังไม่มีบันทึกของคุณ ด้านล่างเป็น <b>ตัวอย่างสมมติ</b> ให้เห็นหน้าตา จะหายไปเมื่อคุณบันทึกครั้งแรก</p>') +
+    (list.length ? list.map(e => `<article class="entry${e.sample ? ' sample' : ''}">
+      <header><span class="tag">${TYPE[e.type]}</span><b>${U.esc(e.type === 'interview' ? (e.term || 'ไม่ระบุชื่อเรียก') : (e.what || TYPE[e.type]))}</b>${e.sample ? '<span class="tag wait">ตัวอย่างสมมติ</span>' : ''}</header>
+      <div class="meta">${((y, m, d) => U.date(Date.UTC(y, m - 1, d, 5), true))(...U.parseISO(e.date))} ${U.esc(e.time)} น. · ${U.esc(e.place)}${e.who ? ' · ' + U.esc(e.who) : ''}</div>
+      ${e.type === 'interview' ? `<div>${U.esc(e.name || '')}${e.role ? ' (' + U.esc(e.role) + ')' : ''} · ภาษา${U.esc(e.lang)} · ใช้บอก${U.esc(e.use)}${e.from ? ' · ได้ความรู้จาก' + U.esc(e.from) : ''}</div>`
+        : `<div>${RES[e.res] || ''} · ฟ้า${U.esc(e.sky || '')}${agree(e)}</div>`}
+      ${e.note ? `<div>${U.esc(e.note)}</div>` : ''}
+      ${e.model && e.type !== 'interview' ? `<div class="calc"><b>แบบจำลอง:</b> ${U.esc(e.model.text)}</div>` : ''}
+      ${e.sample ? '' : `<div class="acts"><button data-ed="${e.id}">แก้ไข</button><button data-del="${e.id}">ลบ</button></div>`}
+    </article>`).join('') : '<p class="mute">ไม่พบบันทึกที่ตรงกับการค้นหา</p>');
+}
+$('q').addEventListener('input', render); $('ft').addEventListener('change', render);
+
+$('form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const err = $('fErr'); err.textContent = '';
+  if (type === 'interview' && !$('iOk').checked) { err.textContent = 'ต้องได้รับความยินยอมจากผู้ให้ข้อมูลก่อนบันทึก'; return; }
+  if (!$('fDate').value || !$('fTime').value) { err.textContent = 'ใส่วันที่และเวลาให้ครบ'; return; }
+  const e = { id: editing || 'e' + Date.now().toString(36), type, date: $('fDate').value, time: $('fTime').value, place: place.name, lat: place.lat, lon: place.lon, who: $('fWho').value.trim(), note: $('fNote').value.trim(), saved: new Date().toISOString() };
+  if (type === 'interview') Object.assign(e, { name: $('iName').value.trim(), role: $('iRole').value.trim(), lang: $('iLang').value, term: $('iTerm').value.trim(), use: $('iUse').value, from: $('iFrom').value.trim(), ok: true });
+  else Object.assign(e, { what: $('fWhat').value.trim(), res: $('fRes').value, sky: $('fSky').value });
+  try { e.model = model(e); } catch (x) { e.model = { text: 'คำนวณไม่ได้สำหรับวันเวลานี้' }; }
+  U.set('who', e.who);
+  const l = load(), i = l.findIndex(x => x.id === e.id);
+  if (i >= 0) l[i] = e; else l.push(e);
+  save(l); resetForm(); render();
+});
+$('fCancel').onclick = () => { resetForm(); };
+
+let undo = null, toastT;
+function toast(msg, fn) {
+  document.querySelector('.toast')?.remove(); clearTimeout(toastT);
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span>${U.esc(msg)}</span>` + (fn ? '<button type="button">เลิกทำ</button>' : '');
+  if (fn) t.querySelector('button').onclick = () => { fn(); t.remove(); };
+  document.body.appendChild(t); toastT = setTimeout(() => t.remove(), 5000);
+}
+$('list').addEventListener('click', ev => {
+  const del = ev.target.dataset.del, ed = ev.target.dataset.ed, l = load();
+  if (del) { const i = l.findIndex(x => x.id === del), [gone] = l.splice(i, 1); save(l); render(); toast('ลบแล้ว', () => { const k = load(); k.splice(i, 0, gone); save(k); render(); }); }
+  if (ed) {
+    const e = l.find(x => x.id === ed); if (!e) return;
+    editing = e.id; setType(e.type);
+    $('fDate').value = e.date; $('fTime').value = e.time; $('fWho').value = e.who || ''; $('fNote').value = e.note || '';
+    if (e.type === 'interview') { $('iName').value = e.name || ''; $('iRole').value = e.role || ''; $('iLang').value = e.lang; $('iTerm').value = e.term || ''; $('iUse').value = e.use; $('iFrom').value = e.from || ''; $('iOk').checked = true; }
+    else { $('fWhat').value = e.what || ''; $('fRes').value = e.res; $('fSky').value = e.sky; }
+    place = { id: 'custom', name: e.place, lat: e.lat, lon: e.lon };
+    const match = S.PLACES.find(p => p.lat === e.lat && p.lon === e.lon); if (match) $('place').value = match.id;
+    $('formTitle').textContent = 'แก้ไขบันทึก'; $('fSave').textContent = 'บันทึกการแก้ไข'; $('fCancel').hidden = false;
+    $('form').scrollIntoView({ behavior: 'smooth' });
+  }
+});
+
+const COLS = ['type', 'date', 'time', 'place', 'lat', 'lon', 'who', 'what', 'res', 'sky', 'name', 'role', 'lang', 'term', 'use', 'from', 'note'];
+async function copy(btn, text, label) { try { await navigator.clipboard.writeText(text); btn.textContent = 'คัดลอกแล้ว'; } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; } setTimeout(() => btn.textContent = label, 1800); }
+$('cpCsv').onclick = () => { const l = load(); copy($('cpCsv'), COLS.concat('model_zone', 'model').join(',') + '\n' + l.map(e => COLS.map(c => e[c] ?? '').concat(e.model?.zone ?? '', e.model?.text ?? '').map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n'), 'คัดลอก CSV'); };
+$('cpJson').onclick = () => copy($('cpJson'), JSON.stringify(load()), 'คัดลอก JSON');
+$('doImp').onclick = () => {
+  const msg = $('impMsg');
+  try {
+    const arr = JSON.parse($('imp').value); if (!Array.isArray(arr)) throw 0;
+    const ok = arr.filter(e => e && TYPE[e.type] && /^\d{4}-\d\d-\d\d$/.test(e.date) && /^\d\d:\d\d$/.test(e.time) && isFinite(e.lat) && isFinite(e.lon))
+      .map(e => { const c = {}; for (const k of COLS.concat('id', 'ok', 'saved')) if (e[k] != null) c[k] = typeof e[k] === 'string' ? e[k].slice(0, 2000) : e[k]; c.lat = +c.lat; c.lon = +c.lon; c.id = 'i' + Math.random().toString(36).slice(2, 9); try { c.model = model(c); } catch (x) {} return c; });
+    save(load().concat(ok)); render(); msg.textContent = `นำเข้า ${ok.length} รายการ${arr.length - ok.length ? ` ข้าม ${arr.length - ok.length} รายการที่รูปแบบไม่ถูก` : ''}`; $('imp').value = '';
+  } catch (e) { msg.textContent = 'อ่าน JSON ไม่ได้ ตรวจว่าคัดลอกมาครบ'; }
+};
+if (location.hash === '#interview') type = 'interview';
+resetForm(); render();
+}
+</script>
+</body>
+</html>

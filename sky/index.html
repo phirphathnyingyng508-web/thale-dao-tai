@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ท้องฟ้าคืนนี้</title>
+<meta name="claude:search" content="ตารางเวลาท้องฟ้าหนึ่งคืนสำหรับภาคใต้ของไทย เลือกวันที่และสถานที่ ดูแถบเวลาตั้งแต่ตะวันตกถึงตะวันขึ้นว่าดวงจันทร์และดาวเคราะห์แต่ละดวงเห็นได้ช่วงไหน อยู่ทิศใด สว่างแค่ไหน ในธีมสมุดไทยโบราณ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0 16px}
+.ctl>div{flex:1 1 200px}
+.ctl button{flex:0 0 auto}
+/* แถบเวลาทั้งคืน */
+.night{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px clamp(12px,2vw,20px)}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;min-height:44px}
+.lane .nm{font-weight:700;font-size:15.5px;line-height:1.2}
+.lane .nm small{display:block;font-weight:400;font-size:13.5px}
+.track{position:relative;height:26px;border-radius:6px;background:var(--bg);overflow:hidden}
+.track .seg{position:absolute;top:4px;bottom:4px;border-radius:5px;background:var(--gold)}
+.track .seg.lo{opacity:.4}
+.sky{height:46px;border-radius:8px;position:relative;overflow:hidden}
+.ticks{position:relative;height:22px;font-size:13.5px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+@media(max-width:560px){.lane{grid-template-columns:6.4em minmax(0,1fr)}.lane .nm small{font-size:12.5px}.ticks span:nth-child(even){display:none}}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.pc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pc h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}
+.pc p{margin:0;font-size:15.5px}
+.pc.off{opacity:.6}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="เมนูหลัก"><div class="wrap top"><a class="home" href="../index.html"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.7A8 8 0 0 1 15 3z" fill="currentColor"/></svg>ทะเลดาวใต้</a><span class="crumb">/ ท้องฟ้าคืนนี้</span><a class="guide" href="../index.html#guide"><span class="gi" aria-hidden="true">📖</span>วิธีใช้<span class="gs">ใช้ไม่เป็น? กดดู</span></a></div><div class="wrap tabs"><span class="hov" aria-hidden="true"></span><a href="../index.html">ภาพรวม</a><a href="../hilal/index.html">ดูจันทร์เสี้ยว</a><a href="../qibla/index.html">ทิศกิบลัตและแนววัด</a><a href="../sky/index.html" aria-current="page">ท้องฟ้าคืนนี้</a><a href="../sea/index.html">จันทร์กับน้ำทะเล</a><a href="../log/index.html">สมุดบันทึก</a><a href="../folk/index.html">ดาวพื้นบ้าน</a></div></nav>
+
+<main class="wrap">
+  <div style="padding-block:22px 0"><h1 id="title">ท้องฟ้าคืนนี้</h1></div>
+  <div class="ctl">
+    <div><label for="place">สถานที่</label><select id="place"></select></div>
+    <div><label for="date">คืนวันที่</label><input type="date" id="date"></div>
+    <button id="prev" aria-label="คืนก่อนหน้า">◀</button><button id="next" aria-label="คืนถัดไป">▶</button><button id="tonight">คืนนี้</button>
+  </div>
+  <form id="customBox" hidden class="card" style="margin-bottom:14px"><label for="cll">ละติจูด, ลองจิจูด</label><div class="row"><input id="cll" inputmode="decimal" placeholder="7.0086, 100.4747"><button class="go">ใช้</button></div><div class="err"></div></form>
+
+  <div class="night" aria-label="แถบเวลาทั้งคืน">
+    <div class="lane"><div class="nm">ฟ้า<small>สว่าง → มืด → สว่าง</small></div><div class="sky" id="skyband"></div></div>
+    <div id="lanes"></div>
+    <div class="lane"><div></div><div class="ticks" id="ticks"></div></div>
+    <p class="mute" style="font-size:14px;margin:6px 0 0">แถบสีเหลือง = อยู่สูงกว่า 10° หลังหมดแสงสนธยา (มองเห็นง่าย) · แถบจาง = อยู่เหนือขอบฟ้าแต่ต่ำหรือฟ้ายังสว่าง · เส้นแดง = เวลาตอนนี้</p>
+  </div>
+  <div class="figs" id="figs"></div>
+
+  <h2 style="margin-top:22px">ดวงไหนดูได้ ดูทางไหน</h2>
+  <div class="pl" id="cards"></div>
+
+  <details class="card" style="margin-top:20px"><summary>อ่านค่าอย่างไร</summary>
+    <p><b>ความสว่าง (แมกนิจูด)</b> ยิ่งตัวเลขน้อยยิ่งสว่าง ดาวศุกร์ราว −4 สว่างที่สุดรองจากดวงจันทร์ ดาวที่ +1 ยังเห็นได้ง่ายในเมือง</p>
+    <p><b>มุมเงย</b> กำปั้นเหยียดสุดแขนกว้างราว 10° นับจากขอบฟ้าขึ้นไป · <b>ฟ้ามืดสนิท</b> คือดวงอาทิตย์ต่ำกว่าขอบฟ้า 18° ตามนิยามสนธยาดาราศาสตร์</p>
+    <p><b>กลุ่มดาว</b> เป็นเขตฟ้าตามกำหนดของสหพันธ์ดาราศาสตร์สากล (IAU) ชื่อภาษาไทยเป็นคำแปลทั่วไป ไม่ใช่ชื่อดาวพื้นบ้าน</p>
+    <p>ตำแหน่งคำนวณด้วย Astronomy Engine รวมการหักเหของแสง ไม่รวมเมฆ ฝน แสงเมือง หรือภูเขาบังขอบฟ้า</p>
+  </details>
+</main>
+<footer class="wrap"><p>ทะเลดาวใต้ · เวลาประเทศไทย (UTC+7)</p></footer>
+
+<script src="../js/vendor/astronomy.browser.min.js"></script>
+<script src="../js/southsky.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+{
+const A = window.Astronomy, S = window.SouthSky, U = window.UI;
+const $ = id => document.getElementById(id);
+let place = U.placeSelect($('place'), p => { place = p; run(); });
+const DIRS = ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'];
+const dir = az => DIRS[Math.round(az / 45) % 8];
+$('date').value = U.iso(...U.today());
+const shift = k => { const [y, m, d] = U.parseISO($('date').value); const t = new Date(Date.UTC(y, m - 1, d + k)); $('date').value = U.iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); run(); };
+$('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1); $('tonight').onclick = () => { $('date').value = U.iso(...U.today()); run(); };
+$('date').addEventListener('change', run);
+
+function segs(alt, sun, t0, t1) {
+  // รวมช่วงต่อเนื่อง: 2 = เห็นง่าย, 1 = อยู่เหนือขอบฟ้า
+  const out = []; let cur = null;
+  alt.forEach((a, i) => {
+    const lv = a > 10 && sun[i] < -6 ? 2 : a > 0 ? 1 : 0;
+    if (cur && cur.lv === lv) cur.j = i; else { if (cur) out.push(cur); cur = { lv, i, j: i }; }
+  });
+  if (cur) out.push(cur);
+  const n = alt.length - 1;
+  return out.filter(s => s.lv).map(s => `<span class="seg ${s.lv === 1 ? 'lo' : ''}" style="left:${(s.i / n * 100).toFixed(2)}%;width:${(Math.max(1, s.j - s.i) / n * 100).toFixed(2)}%"></span>`).join('');
+}
+
+function run() {
+  const [y, m, d] = U.parseISO($('date').value || U.iso(...U.today()));
+  const N = S.night(y, m, d, place.lat, place.lon);
+  const t0 = N.sunset.getTime(), t1 = N.sunrise.getTime(), X = t => ((t - t0) / (t1 - t0) * 100).toFixed(2) + '%';
+  $('title').textContent = 'ท้องฟ้าคืน ' + U.date(N.sunset);
+  // แถบฟ้า: สีตามมุมดวงอาทิตย์
+  const col = a => a > -6 ? 'var(--gold2)' : a > -12 ? 'var(--sea)' : a > -18 ? 'color-mix(in srgb,var(--sea) 45%,#0b0f1e)' : '#0b0f1e';
+  const stops = N.sunAlt.map((a, i) => `${col(a)} ${(i / (N.sunAlt.length - 1) * 100).toFixed(1)}%`).join(',');
+  const now = Date.now(), nowMark = now > t0 && now < t1 ? `<span class="now" style="left:${X(now)}"></span>` : '';
+  $('skyband').style.background = `linear-gradient(90deg,${stops})`;
+  $('skyband').innerHTML = nowMark;
+  const rows = [{ th: 'ดวงจันทร์', sub: `สว่าง ${Math.round(N.moon.illum * 100)}%`, alt: N.moon.alt }].concat(N.planets.map(p => ({ th: p.th.replace('ดาว', ''), sub: `แมก ${p.mag.toFixed(1)}`, alt: p.alt })));
+  $('lanes').innerHTML = rows.map(r => `<div class="lane"><div class="nm">${r.th}<small class="mute">${r.sub}</small></div><div class="track">${segs(r.alt, N.sunAlt)}${nowMark}</div></div>`).join('');
+  let tk = '';
+  for (let h = Math.ceil(t0 / 36e5) * 36e5; h < t1; h += 2 * 36e5) tk += `<span style="left:${X(h)}">${U.time(h)}</span>`;
+  $('ticks').innerHTML = tk;
+  $('figs').innerHTML = [[U.time(N.sunset), 'ตะวันตก'], [U.time(N.dark), 'ฟ้ามืดสนิท'], [U.time(N.dawn), 'ฟ้าเริ่มสาง'], [U.time(N.sunrise), 'ตะวันขึ้น']]
+    .map(([b, s]) => `<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
+  // การ์ด
+  const all = [{ th: 'ดวงจันทร์', ...N.moon, mag: null }].concat(N.planets);
+  $('cards').innerHTML = all.map(p => {
+    const vis = !!p.from;
+    let txt;
+    if (vis) txt = `เห็นได้ ${U.time(p.from)}–${U.time(p.to)} น. สูงสุด ${Math.round(p.best.alt)}° ทาง${dir(p.best.az)} ราว ${U.time(p.best.t)} น.`;
+    else if (p.elong != null && p.elong < 15) txt = `อยู่ใกล้ดวงอาทิตย์เกินไป (ห่าง ${p.elong.toFixed(0)}°) คืนนี้ดูไม่ได้`;
+    else txt = `ไม่ขึ้นสูงพอในช่วงฟ้ามืด${p.best ? ` สูงสุดเพียง ${Math.round(p.best.alt)}° ทาง${dir(p.best.az)}` : ''}`;
+    const extra = p.th === 'ดวงจันทร์' ? `ขึ้น ${U.time(p.rise)} · ตก ${U.time(p.set)} น.` : `ความสว่าง ${p.mag.toFixed(1)}`;
+    return `<div class="pc ${vis ? '' : 'off'}"><h3>${p.th}<span class="tag ${vis ? 'ok' : 'wait'}">${vis ? 'ดูได้' : 'ดูไม่ได้'}</span></h3><p>${txt}</p><p class="mute">${extra} · ${U.esc(U.con(p.con))} <span class="nw">(${U.esc(p.con)})</span></p></div>`;
+  }).join('');
+}
+run();
+}
+</script>
+</body>
+</html>
